@@ -89,3 +89,14 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* custom cursor takeover (desktop, non-reduced-motion only) */
+html.custom-cursor,
+html.custom-cursor * {
+  cursor: none !important;
+}
+
+/* canvas sits behind content */
+canvas {
+  display: block;
+}

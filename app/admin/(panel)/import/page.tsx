@@ -1,5 +1,5 @@
 import { PageHeader } from "@/components/admin/ui";
-import { ImportForm } from "@/components/admin/ImportForm";
+import { SmartImport } from "@/components/admin/SmartImport";
 
 export const dynamic = "force-dynamic";
 
@@ -8,9 +8,9 @@ export default function ImportPage() {
     <div className="mx-auto max-w-4xl">
       <PageHeader
         title="Import projects"
-        description="Add projects manually or paste details from LinkedIn. Imported items are saved as drafts — nothing goes live until you publish it."
+        description="Import from a live URL (Open Graph metadata is fetched automatically), bulk-import JSON/CSV, or enter details manually. Everything is saved as a draft — nothing goes live until you publish it."
       />
-      <ImportForm />
+      <SmartImport />
     </div>
   );
 }

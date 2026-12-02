@@ -6,6 +6,8 @@ import { GithubIcon } from "@/components/BrandIcons";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { ScrollProgress } from "@/components/ScrollProgress";
+import { Cursor } from "@/components/Cursor";
+import ProjectScene from "@/components/ProjectScene";
 import { Reveal } from "@/components/Reveal";
 import { getProjectBySlug, getPublishedProjects, getSetting } from "@/lib/data";
 import { parseJsonArray } from "@/lib/utils";
@@ -102,12 +104,14 @@ export default async function ProjectPage({ params }: Params) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <ScrollProgress />
+      <Cursor />
       <Navbar githubUrl={githubUrl} linkedinUrl={linkedinUrl} resumeUrl={resumeUrl} />
       <main className="flex-1">
         {/* Hero */}
         <section className="relative overflow-hidden pt-32 pb-16">
+          <ProjectScene title={project.title} thumbnail={project.thumbnail} />
           <div className="bg-grid absolute inset-0 [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,black,transparent)]" />
-          <div className="relative mx-auto max-w-5xl px-5 lg:px-8">
+          <div className="relative z-10 mx-auto max-w-5xl px-5 lg:px-8">
             <Reveal>
               <Link
                 href="/#projects"

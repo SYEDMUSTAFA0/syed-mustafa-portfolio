@@ -8,13 +8,13 @@ import { cn } from "@/lib/utils";
 
 const LINKS = [
   { href: "#about", label: "About" },
-  { href: "#expertise", label: "Expertise" },
-  { href: "#skills", label: "Skills" },
+  { href: "#scale", label: "100+ Projects" },
   { href: "#industries", label: "Industries" },
+  { href: "#skills", label: "Skills" },
   { href: "#projects", label: "Projects" },
+  { href: "#experience", label: "Experience" },
   { href: "#growth", label: "Growth" },
-  { href: "#github", label: "GitHub" },
-  { href: "#education", label: "Education" },
+  { href: "#credentials", label: "Credentials" },
   { href: "#contact", label: "Contact" },
 ];
 
