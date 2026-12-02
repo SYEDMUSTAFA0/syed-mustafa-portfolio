@@ -1,0 +1,148 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  role         String    @default("admin") // admin | editor
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  sessions     Session[]
+  activityLogs ActivityLog[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Project {
+  id               String        @id @default(cuid())
+  slug             String        @unique
+  title            String
+  tagline          String        @default("")
+  description      String        @default("")
+  category         String        @default("Web Application")
+  status           String        @default("DRAFT") // DRAFT | PUBLISHED | ARCHIVED
+  featured         Boolean       @default(false)
+  order            Int           @default(0)
+  year             String        @default("")
+  role             String        @default("")
+  githubUrl        String        @default("")
+  demoUrl          String        @default("")
+  thumbnail        String        @default("")
+  technologies     String        @default("[]") // JSON array of strings
+  caseStudy        String        @default("")   // markdown-ish text
+  completionStatus String        @default("Completed")
+  source           String        @default("manual") // resume | github | linkedin | manual
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  images           ProjectImage[]
+
+  @@index([status])
+  @@index([featured])
+  @@index([category])
+}
+
+model ProjectImage {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  url       String
+  caption   String   @default("")
+  order     Int      @default(0)
+
+  @@index([projectId])
+}
+
+model Skill {
+  id       String @id @default(cuid())
+  name     String
+  category String
+  order    Int    @default(0)
+
+  @@index([category])
+}
+
+model Experience {
+  id           String   @id @default(cuid())
+  company      String
+  role         String
+  startDate    String
+  endDate      String   @default("")
+  current      Boolean  @default(false)
+  location     String   @default("")
+  description  String   @default("") // newline separated points
+  technologies String   @default("[]")
+  order        Int      @default(0)
+}
+
+model Education {
+  id          String @id @default(cuid())
+  degree      String
+  institution String @default("")
+  period      String @default("")
+  description String @default("")
+  order       Int    @default(0)
+}
+
+model Certification {
+  id       String @id @default(cuid())
+  title    String
+  issuer   String @default("")
+  year     String @default("")
+  order    Int    @default(0)
+}
+
+model Achievement {
+  id          String @id @default(cuid())
+  title       String
+  description String @default("")
+  order       Int    @default(0)
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String   @default("")
+  message   String
+  status    String   @default("NEW") // NEW | READ | REPLIED | ARCHIVED
+  createdAt DateTime @default(now())
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Setting {
+  key   String @id
+  value String @default("")
+}
+
+model ActivityLog {
+  id        String    @id @default(cuid())
+  adminId   String?
+  admin     AdminUser? @relation(fields: [adminId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String    @default("")
+  entityId  String    @default("")
+  detail    String    @default("")
+  createdAt DateTime  @default(now())
+
+  @@index([createdAt])
+}
