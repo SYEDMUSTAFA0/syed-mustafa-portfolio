@@ -43,3 +43,6 @@ next-env.d.ts
 # local sqlite database (use a managed Postgres in production)
 /prisma/dev.db
 /prisma/dev.db-journal
+
+.vercel
+.env*.local
