@@ -30,10 +30,8 @@ export async function Footer() {
           <ul className="space-y-2 text-sm text-fog">
             {[
               ["About", "#about"],
-              ["Expertise", "#expertise"],
-              ["Industries", "#industries"],
+              ["Experience", "#experience"],
               ["Projects", "#projects"],
-              ["Growth", "#growth"],
               ["Contact", "#contact"],
             ].map(([label, href]) => (
               <li key={href}>
@@ -64,7 +62,7 @@ export async function Footer() {
             </li>
           </ul>
         </div>
-        <div>
+        {/* <div>
           <h4 className="mb-4 text-xs font-semibold uppercase tracking-widest text-fog/60">Based in</h4>
           <p className="inline-flex items-center gap-2 text-sm text-fog">
             <MapPin size={15} /> {location}
@@ -72,7 +70,7 @@ export async function Footer() {
           <p className="mt-4 inline-flex items-center gap-2 text-sm text-fog">
             <CalendarDays size={15} /> 3+ years of experience
           </p>
-        </div>
+        </div> */}
       </div>
       <div className="border-t border-line/60 py-6 text-center text-xs text-fog/60">
         © {year} {name}. All rights reserved.

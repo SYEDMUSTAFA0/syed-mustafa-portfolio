@@ -44,7 +44,7 @@ function ProjectObjects({ title, thumbnail }: { title: string; thumbnail: string
       <group ref={panel} position={[1.8, -0.3, -2]} rotation={[0.06, -0.45, 0.04]}>
         <mesh>
           <boxGeometry args={[4.4, 2.7, 0.14]} />
-          <meshStandardMaterial color="#141824" metalness={0.7} roughness={0.35} />
+          <meshStandardMaterial color="#1b2027" metalness={0.7} roughness={0.35} />
         </mesh>
         <mesh position={[0, 0, 0.08]}>
           <planeGeometry args={[4.1, 2.45]} />
@@ -52,21 +52,21 @@ function ProjectObjects({ title, thumbnail }: { title: string; thumbnail: string
         </mesh>
         <mesh position={[0, -1.75, 0.1]}>
           <boxGeometry args={[4.4, 0.05, 0.14]} />
-          <meshBasicMaterial color="#8b5cf6" />
+          <meshBasicMaterial color="#ff5a26" />
         </mesh>
       </group>
 
       {/* orbit ring */}
       <mesh ref={ring} position={[1.8, -0.3, -3.4]}>
         <torusGeometry args={[3.1, 0.025, 8, 100]} />
-        <meshBasicMaterial color="#4f7cff" transparent opacity={0.4} />
+        <meshBasicMaterial color="#6ea8fe" transparent opacity={0.4} />
       </mesh>
 
       {/* wireframe satellite */}
       <Float speed={1.4} rotationIntensity={0.7} floatIntensity={1} position={[-3.6, 1.2, -4]}>
         <mesh>
           <icosahedronGeometry args={[0.8, 0]} />
-          <meshBasicMaterial color="#8b5cf6" wireframe transparent opacity={0.5} />
+          <meshBasicMaterial color="#ff5a26" wireframe transparent opacity={0.5} />
         </mesh>
       </Float>
 
@@ -77,7 +77,7 @@ function ProjectObjects({ title, thumbnail }: { title: string; thumbnail: string
         anchorX="left"
         anchorY="middle"
         position={[-4.4, -1.9, -1]}
-        color="#8b93a7"
+        color="#9aa3ad"
         maxWidth={5}
       >
         {title.toUpperCase()}
@@ -85,7 +85,7 @@ function ProjectObjects({ title, thumbnail }: { title: string; thumbnail: string
 
       <ambientLight intensity={0.55} />
       <directionalLight position={[5, 8, 4]} intensity={1.2} color="#dfe6ff" />
-      <pointLight position={[-6, 2, -6]} intensity={50} color="#8b5cf6" distance={40} />
+      <pointLight position={[-6, 2, -6]} intensity={50} color="#ff5a26" distance={40} />
     </group>
   );
 }

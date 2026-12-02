@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #0a0a10;
-  --color-coal: #101018;
-  --color-panel: #14141f;
-  --color-line: #23233a;
-  --color-fog: #9a9ab0;
-  --color-mist: #e8e8f2;
-  --color-electric: #4f7cff;
-  --color-iris: #8b5cf6;
-  --color-glow: #22d3ee;
+  --color-ink: #0b0d10;
+  --color-coal: #101317;
+  --color-panel: #151a20;
+  --color-line: #262d36;
+  --color-fog: #9aa3ad;
+  --color-mist: #ece7dd;
+  --color-electric: #ff5a26;
+  --color-iris: #6ea8fe;
+  --color-glow: #ffb36b;
 
   --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -40,18 +40,18 @@ body {
 }
 
 ::selection {
-  background: rgba(139, 92, 246, 0.35);
+  background: rgba(255, 90, 38, 0.35);
   color: #fff;
 }
 
 ::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: #0a0a10; }
-::-webkit-scrollbar-thumb { background: #2a2a44; border-radius: 8px; }
-::-webkit-scrollbar-thumb:hover { background: #3b3b5e; }
+::-webkit-scrollbar-track { background: #0b0d10; }
+::-webkit-scrollbar-thumb { background: #2b323c; border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: #3d4652; }
 
 /* gradient text helper */
 .text-gradient {
-  background: linear-gradient(100deg, #4f7cff 0%, #8b5cf6 55%, #22d3ee 100%);
+  background: linear-gradient(100deg, #ff5a26 0%, #ffb36b 55%, #ece7dd 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -60,8 +60,8 @@ body {
 /* fine grid backdrop */
 .bg-grid {
   background-image:
-    linear-gradient(rgba(139, 92, 246, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(139, 92, 246, 0.05) 1px, transparent 1px);
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
   background-size: 56px 56px;
 }
 
@@ -77,8 +77,9 @@ body {
 }
 
 .card-surface {
-  background: linear-gradient(160deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
-  border: 1px solid rgba(255,255,255,0.07);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01));
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
 }
 
 @media (prefers-reduced-motion: reduce) {

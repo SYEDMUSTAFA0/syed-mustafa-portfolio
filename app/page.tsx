@@ -13,7 +13,6 @@ import {
   Scroll,
   Search,
   ShoppingCart,
-  Sparkles,
   TrendingUp,
   Trophy,
   Workflow,
@@ -39,6 +38,7 @@ import {
   getSettings,
   getSkills,
 } from "@/lib/data";
+import { parseJsonArray } from "@/lib/utils";
 
 export const revalidate = 60;
 
@@ -208,6 +208,8 @@ export default async function Home() {
     company: e.company,
     role: e.role,
     period: `${e.startDate} — ${e.current ? "Present" : e.endDate}`,
+    points: e.description.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 4),
+    techs: parseJsonArray(e.technologies) as string[],
   }));
 
   const serviceGroups = marketingServices.reduce<Record<string, typeof marketingServices>>((acc, s) => {
@@ -385,23 +387,24 @@ export default async function Home() {
                 business domains and requirements.
               </p>
             </div>
-            <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            <div className="mt-8 grid gap-x-14 sm:grid-cols-2">
               {industries.map((ind, i) => (
                 <div
                   key={ind.id}
                   data-reveal
-                  className="card-surface group rounded-xl p-4 transition-colors hover:border-electric/40"
+                  className="group flex items-baseline gap-6 border-t border-line/70 py-5 transition-colors hover:border-electric/50"
                 >
-                  <div className="flex items-center justify-between">
-                    <Layers size={15} className="text-iris" />
-                    <span className="font-display text-[10px] font-bold text-white/15">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
+                  <span className="w-9 shrink-0 font-display text-xs font-bold text-fog/40 transition-colors group-hover:text-electric">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <div>
+                    <h3 className="font-display text-lg font-semibold leading-snug transition-colors group-hover:text-mist">
+                      {ind.name}
+                    </h3>
+                    {ind.description && (
+                      <p className="mt-1.5 text-sm leading-relaxed text-fog">{ind.description}</p>
+                    )}
                   </div>
-                  <h3 className="font-display mt-2.5 text-sm font-semibold leading-snug">{ind.name}</h3>
-                  {ind.description && (
-                    <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-fog">{ind.description}</p>
-                  )}
                 </div>
               ))}
             </div>
@@ -415,23 +418,18 @@ export default async function Home() {
             <h2 data-reveal className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
               Technical <span className="text-gradient">skills</span>
             </h2>
-            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-10 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
               {Object.entries(skillGroups).map(([group, items], gi) => (
-                <div
-                  key={group}
-                  data-reveal
-                  className="card-surface rounded-2xl p-5 transition-colors hover:border-electric/40"
-                >
-                  <div className="mb-3 flex items-center justify-between">
-                    <h3 className="font-display text-sm font-semibold">{group}</h3>
-                    <Sparkles size={14} className="text-iris" />
+                <div key={group} data-reveal>
+                  <div className="flex items-baseline gap-4 border-t-2 border-electric/60 pt-4">
+                    <span className="font-display text-xs font-bold text-electric">
+                      {String(gi + 1).padStart(2, "0")}
+                    </span>
+                    <h3 className="font-display text-lg font-semibold">{group}</h3>
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2.5">
                     {items.map((s) => (
-                      <span
-                        key={s.name}
-                        className="rounded-md border border-line/60 bg-white/[0.03] px-2 py-1 text-[11px] text-fog"
-                      >
+                      <span key={s.name} className="text-sm text-fog transition-colors hover:text-mist">
                         {s.name}
                       </span>
                     ))}
@@ -515,20 +513,45 @@ export default async function Home() {
                 React and Next.js applications in Agile environments.
               </p>
             </div>
-            <div className="space-y-4">
+            <div>
               {experienceNodes.map((e, i) => (
                 <div
                   key={e.company + i}
                   data-reveal
-                  className="card-surface flex items-center gap-5 rounded-2xl p-5 transition-colors hover:border-electric/40"
+                  className="group border-t border-line/70 py-7 transition-colors first:border-t-0 sm:grid sm:grid-cols-[190px_1fr] sm:gap-8"
                 >
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-iris/40 bg-panel">
-                    <Briefcase size={17} className="text-iris" />
-                  </span>
-                  <div className="min-w-0">
-                    <h3 className="font-display truncate text-base font-semibold">{e.company}</h3>
-                    <p className="truncate text-sm text-electric">{e.role}</p>
-                    <p className="mt-0.5 text-xs text-fog/70">{e.period}</p>
+                  <div>
+                    <p className="font-display text-xs font-bold uppercase tracking-[0.2em] text-electric">
+                      {e.period}
+                    </p>
+                    <p className="mt-2 hidden text-[11px] uppercase tracking-wider text-fog/50 sm:block">
+                      {String(i + 1).padStart(2, "0")} / {String(experienceNodes.length).padStart(2, "0")}
+                    </p>
+                  </div>
+                  <div>
+                    <h3 className="font-display text-2xl font-bold transition-colors group-hover:text-mist">
+                      {e.company}
+                    </h3>
+                    <p className="mt-1 text-sm font-medium text-iris">{e.role}</p>
+                    {e.points.length > 0 && (
+                      <ul className="mt-4 space-y-1.5">
+                        {e.points.map((p, j) => (
+                          <li key={j} className="flex gap-3 text-sm leading-relaxed text-fog">
+                            <span className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-electric" />
+                            {p.replace(/^[•\-–]\s*/, "")}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {e.techs.length > 0 && (
+                      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5">
+                        {e.techs.map((t) => (
+                          <span key={t} className="text-[11px] uppercase tracking-wider text-fog/60">
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
               ))}
