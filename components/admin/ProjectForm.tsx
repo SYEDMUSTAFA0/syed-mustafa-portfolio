@@ -20,10 +20,15 @@ type Project = {
   order: number;
   year: string;
   role: string;
+  clientName: string;
+  industry: string;
   githubUrl: string;
   demoUrl: string;
+  linkedinUrl: string;
   thumbnail: string;
+  ogImage: string;
   technologies: string;
+  marketingServices: string;
   caseStudy: string;
   completionStatus: string;
   source: string;
@@ -36,7 +41,15 @@ const inputCls =
   "w-full rounded-xl border border-line bg-panel/60 px-4 py-2.5 text-sm text-mist placeholder:text-fog/50 focus:border-electric focus:outline-none";
 const labelCls = "mb-1.5 block text-xs font-medium uppercase tracking-wider text-fog/70";
 
-export function ProjectForm({ project }: { project?: Project }) {
+export function ProjectForm({
+  project,
+  industries = [],
+  marketingServices = [],
+}: {
+  project?: Project;
+  industries?: string[];
+  marketingServices?: string[];
+}) {
   const router = useRouter();
   const [tab, setTab] = useState<(typeof TABS)[number]>("Details");
   const [techInput, setTechInput] = useState("");
@@ -55,13 +68,16 @@ export function ProjectForm({ project }: { project?: Project }) {
 
   const existingTech = project ? parseJsonArray(project.technologies) : [];
   const allTech = Array.from(new Set([...existingTech, ...techInput.split(",").map((s) => s.trim()).filter(Boolean)]));
+  const [mktInput, setMktInput] = useState("");
+  const existingMkt = project ? parseJsonArray(project.marketingServices) : [];
+  const allMkt = Array.from(new Set([...existingMkt, ...mktInput.split(",").map((s) => s.trim()).filter(Boolean)]));
 
   return (
     <form action={formAction} className="space-y-6">
       <UnsavedGuard />
       {project && <input type="hidden" name="id" value={project.id} />}
       <input type="hidden" name="technologies" value={allTech.join(",")} />
-      <input type="hidden" name="imagesJsonInit" value="" />
+      <input type="hidden" name="marketingServices" value={allMkt.join(",")} />
 
       {/* Tabs */}
       <div className="flex flex-wrap gap-1 rounded-xl border border-line bg-panel/40 p-1">
@@ -119,6 +135,21 @@ export function ProjectForm({ project }: { project?: Project }) {
               <input name="role" defaultValue={project?.role} placeholder="Full Stack Developer" className={inputCls} />
             </div>
           </div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label className={labelCls}>Client / brand name</label>
+              <input name="clientName" defaultValue={project?.clientName} placeholder="Only if public/confirmed" className={inputCls} />
+            </div>
+            <div>
+              <label className={labelCls}>Industry</label>
+              <input name="industry" defaultValue={project?.industry} list="project-industries" placeholder="e.g. E-commerce & Online Retail" className={inputCls} />
+              <datalist id="project-industries">
+                {industries.map((i) => (
+                  <option key={i} value={i} />
+                ))}
+              </datalist>
+            </div>
+          </div>
           <div>
             <label className={labelCls}>Technologies (comma separated)</label>
             <input
@@ -136,14 +167,40 @@ export function ProjectForm({ project }: { project?: Project }) {
             )}
             <p className="mt-1.5 text-xs text-fog/60">Existing tags are preserved; add new ones above.</p>
           </div>
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label className={labelCls}>Marketing services provided (comma separated)</label>
+            <input
+              value={mktInput}
+              onChange={(e) => setMktInput(e.target.value)}
+              placeholder="Lead generation, SEO, Meta Ads…"
+              list="marketing-services"
+              className={inputCls}
+            />
+            <datalist id="marketing-services">
+              {marketingServices.map((m) => (
+                <option key={m} value={m} />
+              ))}
+            </datalist>
+            {allMkt.length > 0 && (
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {allMkt.map((m) => (
+                  <span key={m} className="rounded-md bg-iris/10 px-2 py-1 text-[11px] text-iris">{m}</span>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="grid gap-5 sm:grid-cols-3">
+            <div>
+              <label className={labelCls}>Project URL</label>
+              <input name="demoUrl" type="url" defaultValue={project?.demoUrl} placeholder="https://live-site…" className={inputCls} />
+            </div>
             <div>
               <label className={labelCls}>GitHub URL</label>
               <input name="githubUrl" type="url" defaultValue={project?.githubUrl} placeholder="https://github.com/…" className={inputCls} />
             </div>
             <div>
-              <label className={labelCls}>Live demo URL</label>
-              <input name="demoUrl" type="url" defaultValue={project?.demoUrl} placeholder="https://…" className={inputCls} />
+              <label className={labelCls}>LinkedIn project URL</label>
+              <input name="linkedinUrl" type="url" defaultValue={project?.linkedinUrl} placeholder="https://linkedin.com/…" className={inputCls} />
             </div>
           </div>
         </div>
@@ -151,7 +208,8 @@ export function ProjectForm({ project }: { project?: Project }) {
 
       {tab === "Media" && (
         <div className="grid gap-6">
-          <ImageField name="thumbnail" defaultValue={project?.thumbnail} label="Thumbnail image" />
+          <ImageField name="thumbnail" defaultValue={project?.thumbnail} label="Thumbnail / card image" />
+          <ImageField name="ogImage" defaultValue={project?.ogImage} label="Open Graph image (social sharing) — falls back to thumbnail" />
           <GalleryEditor defaultImages={project?.images ?? []} />
         </div>
       )}

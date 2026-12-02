@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!project) return { title: "Project not found" };
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
   return {
-    title: `${project.title} — ${project.category} | Syed Mustafa`,
+    title: `${project.title} — ${project.industry || project.category} | Syed Mustafa`,
     description: project.tagline || project.description,
     alternates: { canonical: `${siteUrl}/projects/${project.slug}` },
     openGraph: {
@@ -28,6 +28,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       description: project.tagline || project.description,
       type: "article",
       url: `${siteUrl}/projects/${project.slug}`,
+      ...(project.ogImage || project.thumbnail
+        ? { images: [{ url: project.ogImage || project.thumbnail }] }
+        : {}),
     },
   };
 }
@@ -84,6 +87,7 @@ export default async function ProjectPage({ params }: Params) {
   if (!project) notFound();
 
   const techs = parseJsonArray(project.technologies);
+  const mktServices = parseJsonArray(project.marketingServices);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "CreativeWork",
@@ -115,8 +119,13 @@ export default async function ProjectPage({ params }: Params) {
             <Reveal delay={0.05}>
               <div className="flex flex-wrap items-center gap-3">
                 <span className="rounded-full bg-iris/10 px-3 py-1 text-xs font-medium uppercase tracking-wider text-iris">
-                  {project.category}
+                  {project.industry || project.category}
                 </span>
+                {project.clientName && (
+                  <span className="rounded-full border border-line px-3 py-1 text-xs text-fog">
+                    {project.clientName}
+                  </span>
+                )}
                 {project.year && (
                   <span className="text-xs text-fog/70">{project.year}</span>
                 )}
@@ -162,6 +171,16 @@ export default async function ProjectPage({ params }: Params) {
                     <GithubIcon className="h-[15px] w-[15px]" /> Source Code
                   </a>
                 )}
+                {project.linkedinUrl && (
+                  <a
+                    href={project.linkedinUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full border border-line px-6 py-3 text-sm font-medium text-mist transition-colors hover:border-electric"
+                  >
+                    LinkedIn project
+                  </a>
+                )}
               </div>
             </Reveal>
           </div>
@@ -196,6 +215,20 @@ export default async function ProjectPage({ params }: Params) {
               <h2 className="font-display text-3xl font-bold">{project.title}</h2>
               <p className="mt-4 text-[15px] leading-relaxed text-mist">{project.description}</p>
               <CaseStudy text={project.caseStudy} />
+              {mktServices.length > 0 && (
+                <div className="mt-8">
+                  <p className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-fog/60">
+                    Marketing services
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {mktServices.map((m) => (
+                      <span key={m} className="rounded-lg border border-iris/30 bg-iris/10 px-3 py-1.5 text-xs text-iris">
+                        {m}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
               {(project.role || project.githubUrl || project.demoUrl) && (
                 <div className="mt-10 grid gap-4 border-t border-line/60 pt-8 sm:grid-cols-3">
                   {project.role && (

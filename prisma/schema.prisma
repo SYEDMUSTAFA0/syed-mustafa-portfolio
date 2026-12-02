@@ -43,10 +43,15 @@ model Project {
   order            Int           @default(0)
   year             String        @default("")
   role             String        @default("")
+  clientName       String        @default("")
+  industry         String        @default("")
   githubUrl        String        @default("")
   demoUrl          String        @default("")
+  linkedinUrl      String        @default("")
   thumbnail        String        @default("")
+  ogImage          String        @default("")
   technologies     String        @default("[]") // JSON array of strings
+  marketingServices String       @default("[]") // JSON array of strings
   caseStudy        String        @default("")   // markdown-ish text
   completionStatus String        @default("Completed")
   source           String        @default("manual") // resume | github | linkedin | manual
@@ -114,6 +119,24 @@ model Achievement {
   title       String
   description String @default("")
   order       Int    @default(0)
+}
+
+model Industry {
+  id          String @id @default(cuid())
+  name        String @unique
+  slug        String @unique
+  description String @default("")
+  order       Int    @default(0)
+}
+
+model MarketingService {
+  id          String @id @default(cuid())
+  name        String
+  category    String @default("Lead Generation")
+  description String @default("")
+  order       Int    @default(0)
+
+  @@index([category])
 }
 
 model ContactMessage {

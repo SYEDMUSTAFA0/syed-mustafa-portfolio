@@ -12,6 +12,7 @@ const LINKS = [
   ["Dashboard", "/admin"], ["Projects", "/admin/projects"], ["Skills", "/admin/skills"],
   ["Experience", "/admin/experience"], ["Education", "/admin/education"],
   ["Certifications", "/admin/certifications"], ["Achievements", "/admin/achievements"],
+  ["Industries", "/admin/industries"], ["Marketing", "/admin/marketing"],
   ["Resume", "/admin/resume"], ["Messages", "/admin/messages"],
   ["GitHub Sync", "/admin/github"], ["Import", "/admin/import"],
   ["Settings", "/admin/settings"], ["SEO", "/admin/seo"],

@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import {
   Award,
   Briefcase,
+  Building2,
   ChevronLeft,
   FolderKanban,
   GraduationCap,
@@ -20,6 +21,7 @@ import {
   Settings,
   ShieldCheck,
   Sparkles,
+  TrendingUp,
   User,
   Wrench,
 } from "lucide-react";
@@ -34,6 +36,8 @@ const NAV = [
   { href: "/admin/education", label: "Education", icon: GraduationCap },
   { href: "/admin/certifications", label: "Certifications", icon: Award },
   { href: "/admin/achievements", label: "Achievements", icon: Sparkles },
+  { href: "/admin/industries", label: "Industries", icon: Building2 },
+  { href: "/admin/marketing", label: "Marketing Services", icon: TrendingUp },
   { href: "/admin/resume", label: "Resume", icon: ScrollText },
   { href: "/admin/messages", label: "Messages", icon: Mail },
   { href: "/admin/github", label: "GitHub Sync", icon: Rocket },

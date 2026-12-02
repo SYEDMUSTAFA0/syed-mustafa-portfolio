@@ -6,16 +6,25 @@ import {
   Code2,
   ExternalLink,
   GraduationCap,
+  Layers,
   Mail,
   MapPin,
+  Palette,
+  Rocket,
+  Search,
+  ShoppingCart,
   Sparkles,
+  TrendingUp,
   Trophy,
+  Workflow,
+  Zap,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
 import { ScrollProgress } from "@/components/ScrollProgress";
 import { Cursor } from "@/components/Cursor";
 import { Reveal } from "@/components/Reveal";
+import { Funnel } from "@/components/Funnel";
 import { ProjectsBrowser, type BrowserProject } from "@/components/ProjectsBrowser";
 import { ContactForm } from "@/components/ContactForm";
 import { Footer } from "@/components/Footer";
@@ -23,7 +32,8 @@ import {
   getAchievements,
   getCertifications,
   getEducation,
-  getExperience,
+  getIndustries,
+  getMarketingServices,
   getPublishedProjects,
   getSetting,
   getSettings,
@@ -76,12 +86,42 @@ function eventLabel(e: GhEvent): string {
   }
 }
 
+const EXPERTISE = [
+  {
+    icon: Layers,
+    title: "Full-Stack Development",
+    desc: "End-to-end product engineering — Angular, React and Next.js frontends on Node.js, PHP, Python and ASP.NET Core backends, backed by MySQL, SQL Server and modern data workflows.",
+    tags: ["Angular", "React", "Next.js", "Node.js", "PHP", "Python", "REST APIs"],
+  },
+  {
+    icon: Palette,
+    title: "Creative UI Engineering",
+    desc: "Interfaces that feel alive — responsive layouts, micro-interactions, dashboards, geospatial maps and 3D web experiences built with precision and performance.",
+    tags: ["TypeScript", "Tailwind", "Three.js", "OpenLayers", "GSAP", "Motion"],
+  },
+  {
+    icon: TrendingUp,
+    title: "Digital Growth",
+    desc: "Websites engineered for business outcomes — lead capture, SEO architecture, campaign landing pages and analytics that turn traffic into customers.",
+    tags: ["Lead Gen", "SEO", "Meta Ads", "Google Ads", "CRO", "Analytics"],
+  },
+];
+
+const GROWTH_PILLARS = [
+  { icon: Search, title: "Lead Generation", desc: "Landing pages, capture forms, qualification flows and enquiry workflows designed to turn visitors into leads." },
+  { icon: ShoppingCart, title: "E-commerce & Conversion", desc: "Catalogues, product pages, carts and checkout flows optimised for sales, not just looks." },
+  { icon: Rocket, title: "Paid Advertising", desc: "Meta Ads, Google Ads and programmatic-ready landing experiences with full campaign tracking." },
+  { icon: Zap, title: "SEO & Organic Growth", desc: "Technical SEO, schema markup, sitemaps and search-friendly architecture that compounds over time." },
+  { icon: Workflow, title: "Analytics & Tracking", desc: "GA4, GTM, conversion events, UTM capture and e-commerce tracking where implemented and verified." },
+];
+
 export default async function Home() {
   const [
     settings,
     projects,
     skills,
-    experience,
+    industries,
+    marketingServices,
     education,
     certifications,
     achievements,
@@ -90,7 +130,8 @@ export default async function Home() {
     getSettings(),
     getPublishedProjects(),
     getSkills(),
-    getExperience(),
+    getIndustries(),
+    getMarketingServices(),
     getEducation(),
     getCertifications(),
     getAchievements(),
@@ -103,6 +144,8 @@ export default async function Home() {
     tagline: p.tagline,
     description: p.description,
     category: p.category,
+    industry: p.industry,
+    clientName: p.clientName,
     year: p.year,
     technologies: p.technologies,
     featured: p.featured,
@@ -118,6 +161,10 @@ export default async function Home() {
   }, {});
 
   const featured = projects.filter((p) => p.featured).slice(0, 3);
+  const serviceGroups = marketingServices.reduce<Record<string, typeof marketingServices>>((acc, s) => {
+    (acc[s.category] ??= []).push(s);
+    return acc;
+  }, {});
 
   return (
     <>
@@ -144,23 +191,23 @@ export default async function Home() {
         <section id="about" className="relative mx-auto max-w-7xl px-5 py-28 lg:px-8">
           <div className="grid gap-12 lg:grid-cols-5">
             <div className="lg:col-span-3">
-              <SectionHeading kicker="About me" title="Engineer at the intersection of design & code" />
+              <SectionHeading kicker="About me" title="Engineer at the intersection of design, code & growth" />
               <Reveal delay={0.1}>
                 <p className="mt-8 text-lg leading-relaxed text-fog">{settings.about}</p>
               </Reveal>
               <Reveal delay={0.15}>
                 <div className="mt-10 flex flex-wrap gap-4">
                   <div className="card-surface rounded-2xl px-6 py-5">
-                    <p className="font-display text-3xl font-bold text-gradient">3+</p>
-                    <p className="mt-1 text-xs uppercase tracking-wider text-fog/70">Years experience</p>
+                    <p className="font-display text-3xl font-bold text-gradient">100+</p>
+                    <p className="mt-1 text-xs uppercase tracking-wider text-fog/70">Projects delivered</p>
                   </div>
                   <div className="card-surface rounded-2xl px-6 py-5">
-                    <p className="font-display text-3xl font-bold text-gradient">10+</p>
-                    <p className="mt-1 text-xs uppercase tracking-wider text-fog/70">Modules delivered</p>
+                    <p className="font-display text-3xl font-bold text-gradient">12+</p>
+                    <p className="mt-1 text-xs uppercase tracking-wider text-fog/70">Industries served</p>
                   </div>
                   <div className="card-surface rounded-2xl px-6 py-5">
-                    <p className="font-display text-3xl font-bold text-gradient">17</p>
-                    <p className="mt-1 text-xs uppercase tracking-wider text-fog/70">Projects shipped</p>
+                    <p className="font-display text-3xl font-bold text-gradient">3</p>
+                    <p className="mt-1 text-xs uppercase tracking-wider text-fog/70">Disciplines: dev · UI · growth</p>
                   </div>
                 </div>
               </Reveal>
@@ -186,14 +233,14 @@ export default async function Home() {
                     <Code2 size={17} className="mt-0.5 shrink-0 text-iris" />
                     <div>
                       <p className="text-mist">Focus areas</p>
-                      <p className="text-fog">Angular · React · Next.js · Node.js · GIS mapping · AI tooling</p>
+                      <p className="text-fog">Angular · React · Next.js · Node.js · GIS mapping · AI tooling · Digital growth</p>
                     </div>
                   </li>
                   <li className="flex items-start gap-3">
                     <Briefcase size={17} className="mt-0.5 shrink-0 text-iris" />
                     <div>
-                      <p className="text-mist">Currently</p>
-                      <p className="text-fog">Full Stack Developer at Synergos Tech Pvt Ltd</p>
+                      <p className="text-mist">Positioning</p>
+                      <p className="text-fog">Full Stack Developer · Creative UI Engineer · Digital Growth Specialist</p>
                     </div>
                   </li>
                 </ul>
@@ -202,63 +249,103 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* EXPERIENCE */}
-        <section id="experience" className="border-y border-line/50 bg-coal/40">
+        {/* WHAT I BUILD — expertise */}
+        <section id="expertise" className="border-y border-line/50 bg-coal/40">
           <div className="mx-auto max-w-7xl px-5 py-28 lg:px-8">
-            <SectionHeading kicker="Career" title="Professional experience" />
-            <div className="relative mt-14">
-              <div className="absolute left-[19px] top-0 h-full w-px bg-gradient-to-b from-iris via-electric to-transparent sm:left-1/2" />
-              <div className="space-y-12">
-                {experience.map((exp, i) => (
-                  <Reveal key={exp.id} delay={i * 0.08}>
-                    <div
-                      className={`relative flex flex-col gap-4 pl-14 sm:w-1/2 sm:pl-0 ${
-                        i % 2 === 0
-                          ? "sm:pr-14 sm:text-right"
-                          : "sm:ml-auto sm:pl-14"
-                      }`}
-                    >
-                      <span
-                        className={`absolute top-1 flex h-10 w-10 items-center justify-center rounded-full border border-iris/40 bg-panel ${
-                          i % 2 === 0
-                            ? "left-0 sm:-right-5 sm:left-auto"
-                            : "left-0 sm:-left-5"
-                        }`}
-                      >
-                        <Briefcase size={15} className="text-iris" />
-                      </span>
-                      <div className="card-surface rounded-2xl p-6 transition-colors hover:border-electric/40">
-                        <div className={`flex items-center gap-2 text-xs text-fog ${i % 2 === 0 ? "sm:justify-end" : ""}`}>
-                          <span className="rounded-full bg-iris/10 px-2.5 py-1 text-iris">
-                            {exp.startDate} — {exp.current ? "Present" : exp.endDate}
-                          </span>
-                          {exp.current && (
-                            <span className="rounded-full bg-glow/10 px-2.5 py-1 text-glow">Current</span>
-                          )}
-                        </div>
-                        <h3 className="font-display mt-3 text-xl font-semibold">{exp.role}</h3>
-                        <p className="mt-1 text-sm text-electric">{exp.company}</p>
-                        {exp.location && <p className="mt-1 text-xs text-fog/70">{exp.location}</p>}
-                        <ul className="mt-4 space-y-2">
-                          {exp.description.split("\n").filter(Boolean).map((line, j) => (
-                            <li key={j} className="flex gap-2 text-sm leading-relaxed text-fog">
-                              <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-iris" />
-                              {line}
-                            </li>
-                          ))}
-                        </ul>
-                        <div className="mt-4 flex flex-wrap gap-1.5">
-                          {parseJsonArray(exp.technologies).map((t) => (
-                            <span key={t} className="rounded-md bg-white/5 px-2 py-0.5 text-[11px] text-fog">
-                              {t}
-                            </span>
-                          ))}
-                        </div>
+            <SectionHeading kicker="What I build" title="Three disciplines, one engineer" />
+            <Reveal delay={0.1}>
+              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-fog">
+                {settings.expertise_subtitle ||
+                  "Full-stack product engineering, conversion-focused interfaces and digital growth systems — from first sketch to production."}
+              </p>
+            </Reveal>
+            <div className="mt-14 grid gap-6 lg:grid-cols-3">
+              {EXPERTISE.map((e, i) => {
+                const Icon = e.icon;
+                return (
+                  <Reveal key={e.title} delay={i * 0.08}>
+                    <div className="card-surface group flex h-full flex-col rounded-2xl p-8 transition-colors hover:border-electric/40">
+                      <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-electric/20 to-iris/20 text-iris transition-transform group-hover:scale-110">
+                        <Icon size={24} />
+                      </div>
+                      <h3 className="font-display text-2xl font-bold">{e.title}</h3>
+                      <p className="mt-4 flex-1 text-sm leading-relaxed text-fog">{e.desc}</p>
+                      <div className="mt-6 flex flex-wrap gap-1.5">
+                        {e.tags.map((t) => (
+                          <span key={t} className="rounded-md bg-white/5 px-2.5 py-1 text-[11px] text-fog">{t}</span>
+                        ))}
                       </div>
                     </div>
                   </Reveal>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* 100+ PROJECTS */}
+        <section className="relative overflow-hidden py-28">
+          <div className="pointer-events-none absolute left-1/2 top-0 h-72 w-[42rem] -translate-x-1/2 rounded-full bg-iris/10 blur-[120px]" />
+          <div className="relative mx-auto max-w-7xl px-5 text-center lg:px-8">
+            <Reveal>
+              <p className="font-display text-gradient text-[22vw] font-bold leading-none tracking-tighter sm:text-[10rem]">
+                {settings.projects_count_label || "100+"}
+              </p>
+            </Reveal>
+            <Reveal delay={0.1}>
+              <h2 className="font-display mx-auto mt-4 max-w-3xl text-3xl font-bold sm:text-5xl">
+                Building Digital Experiences{" "}
+                <span className="text-gradient">Across Industries</span>
+              </h2>
+            </Reveal>
+            <Reveal delay={0.15}>
+              <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-fog">
+                Worked on 100+ projects across diverse clients, industries and business requirements —
+                from high-converting e-commerce experiences and marketplaces to financial platforms,
+                booking systems, real estate websites and industrial service applications.
+              </p>
+            </Reveal>
+            <Reveal delay={0.2}>
+              <div className="mt-10 flex flex-wrap items-center justify-center gap-3 text-xs uppercase tracking-wider text-fog/70">
+                {["Full-stack apps", "Interactive UI", "Digital marketing", "Lead generation", "Complex business workflows"].map((t) => (
+                  <span key={t} className="rounded-full border border-line bg-panel/60 px-4 py-2">
+                    {t}
+                  </span>
                 ))}
               </div>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* INDUSTRIES */}
+        <section id="industries" className="border-y border-line/50 bg-coal/40">
+          <div className="mx-auto max-w-7xl px-5 py-28 lg:px-8">
+            <SectionHeading kicker="Industries" title="Sectors I've built for" />
+            <Reveal delay={0.1}>
+              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-fog">
+                From retail storefronts to financial platforms and civic services — experience across
+                a wide range of business domains and requirements.
+              </p>
+            </Reveal>
+            <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {industries.map((ind, i) => (
+                <Reveal key={ind.id} delay={(i % 3) * 0.06}>
+                  <div className="card-surface group h-full rounded-2xl p-6 transition-colors hover:border-electric/40">
+                    <div className="mb-4 flex items-center justify-between">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-iris/10 text-iris transition-transform group-hover:scale-110">
+                        <Layers size={17} />
+                      </span>
+                      <span className="font-display text-xs font-bold text-white/15">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                    </div>
+                    <h3 className="font-display text-base font-semibold">{ind.name}</h3>
+                    {ind.description && (
+                      <p className="mt-2 text-sm leading-relaxed text-fog">{ind.description}</p>
+                    )}
+                  </div>
+                </Reveal>
+              ))}
             </div>
           </div>
         </section>
@@ -294,11 +381,11 @@ export default async function Home() {
         <section id="projects" className="border-y border-line/50 bg-coal/40">
           <div className="mx-auto max-w-7xl px-5 py-28 lg:px-8">
             <div className="flex flex-wrap items-end justify-between gap-6">
-              <SectionHeading kicker="Selected work" title="All projects" />
+              <SectionHeading kicker={settings.projects_heading_kicker || "Selected work"} title="All projects" />
               <Reveal delay={0.1}>
                 <p className="max-w-sm text-sm text-fog">
-                  {projects.length} projects — search, filter by category or technology, and open any
-                  case study for details.
+                  {projects.length} curated projects below — search, filter by industry or technology,
+                  and open any case study for details.
                 </p>
               </Reveal>
             </div>
@@ -328,7 +415,9 @@ export default async function Home() {
                           )}
                           <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/20 to-transparent" />
                           <div className="absolute bottom-5 left-5 right-5">
-                            <p className="text-xs uppercase tracking-wider text-iris">{p.category}</p>
+                            <p className="text-xs uppercase tracking-wider text-iris">
+                              {p.industry || p.category}
+                            </p>
                             <h3 className="font-display mt-1 text-2xl font-bold text-white">{p.title}</h3>
                           </div>
                           <ArrowUpRight size={20} className="absolute right-5 top-5 text-white/50 transition-all group-hover:text-white" />
@@ -346,105 +435,178 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* GITHUB ACTIVITY */}
-        <section id="github" className="mx-auto max-w-7xl px-5 py-28 lg:px-8">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <SectionHeading kicker="Open source" title="GitHub activity" />
-            <Reveal delay={0.1}>
-              <a
-                href={settings.github_url}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 text-sm text-electric hover:underline"
-              >
-                <GithubIcon /> @{settings.github_url.split("/").pop()} <ExternalLink size={13} />
-              </a>
-            </Reveal>
-          </div>
-          <Reveal delay={0.15}>
-            <div className="card-surface mt-10 divide-y divide-line/60 rounded-2xl">
-              {ghEvents.length === 0 && (
-                <p className="p-8 text-center text-sm text-fog">
-                  Live activity unavailable — visit the GitHub profile for the latest commits.
-                </p>
-              )}
-              {ghEvents.map((e) => (
-                <div key={e.id} className="flex items-center justify-between gap-4 px-6 py-4">
-                  <p className="text-sm text-fog">{eventLabel(e)}</p>
-                  <span className="shrink-0 text-xs text-fog/50">
-                    {new Date(e.created_at).toLocaleDateString(undefined, {
-                      month: "short",
-                      day: "numeric",
-                    })}
-                  </span>
-                </div>
-              ))}
+        {/* DEVELOPMENT MEETS DIGITAL GROWTH */}
+        <section id="growth" className="mx-auto max-w-7xl px-5 py-28 lg:px-8">
+          <SectionHeading kicker="Digital growth" title="Development Meets Digital Growth" />
+          <Reveal delay={0.1}>
+            <p className="mt-6 max-w-3xl text-lg leading-relaxed text-fog">
+              I build digital experiences that do more than look good — they help businesses attract
+              customers, generate leads and convert traffic into sales.
+            </p>
+          </Reveal>
+
+          {/* Funnel visualization */}
+          <Reveal delay={0.15} className="mt-16">
+            <div className="card-surface rounded-3xl p-8 sm:p-12">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.25em] text-iris">
+                The growth journey
+              </p>
+              <h3 className="font-display mb-10 text-2xl font-bold sm:text-3xl">
+                From traffic to sale — engineered end to end
+              </h3>
+              <Funnel />
             </div>
           </Reveal>
+
+          {/* Pillars */}
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+            {GROWTH_PILLARS.map((g, i) => {
+              const Icon = g.icon;
+              return (
+                <Reveal key={g.title} delay={i * 0.05}>
+                  <div className="card-surface h-full rounded-2xl p-6 text-center transition-colors hover:border-electric/40">
+                    <span className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-electric/15 to-iris/15 text-iris">
+                      <Icon size={20} />
+                    </span>
+                    <h4 className="font-display text-sm font-semibold">{g.title}</h4>
+                    <p className="mt-2 text-xs leading-relaxed text-fog">{g.desc}</p>
+                  </div>
+                </Reveal>
+              );
+            })}
+          </div>
+
+          {/* Service categories */}
+          {Object.keys(serviceGroups).length > 0 && (
+            <div className="mt-16 space-y-10">
+              {Object.entries(serviceGroups).map(([category, services], ci) => (
+                <Reveal key={category} delay={ci * 0.05}>
+                  <div>
+                    <div className="mb-5 flex items-center gap-3">
+                      <h3 className="font-display text-xl font-semibold">{category}</h3>
+                      <span className="rounded-full bg-iris/10 px-2.5 py-0.5 text-[11px] font-medium text-iris">
+                        {services.length}
+                      </span>
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                      {services.map((s) => (
+                        <div
+                          key={s.id}
+                          className="card-surface rounded-xl p-4 transition-colors hover:border-electric/40"
+                        >
+                          <p className="text-sm font-medium text-mist">{s.name}</p>
+                          {s.description && (
+                            <p className="mt-1.5 text-xs leading-relaxed text-fog">{s.description}</p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* GITHUB ACTIVITY */}
+        <section id="github" className="border-y border-line/50 bg-coal/40">
+          <div className="mx-auto max-w-7xl px-5 py-28 lg:px-8">
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <SectionHeading kicker="Open source" title="GitHub activity" />
+              <Reveal delay={0.1}>
+                <a
+                  href={settings.github_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 text-sm text-electric hover:underline"
+                >
+                  @{settings.github_url.split("/").pop()} <ExternalLink size={13} />
+                </a>
+              </Reveal>
+            </div>
+            <Reveal delay={0.15}>
+              <div className="card-surface mt-10 divide-y divide-line/60 rounded-2xl">
+                {ghEvents.length === 0 && (
+                  <p className="p-8 text-center text-sm text-fog">
+                    Live activity unavailable — visit the GitHub profile for the latest commits.
+                  </p>
+                )}
+                {ghEvents.map((e) => (
+                  <div key={e.id} className="flex items-center justify-between gap-4 px-6 py-4">
+                    <p className="text-sm text-fog">{eventLabel(e)}</p>
+                    <span className="shrink-0 text-xs text-fog/50">
+                      {new Date(e.created_at).toLocaleDateString(undefined, {
+                        month: "short",
+                        day: "numeric",
+                      })}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </Reveal>
+          </div>
         </section>
 
         {/* EDUCATION / CERTS / ACHIEVEMENTS */}
-        <section id="education" className="border-y border-line/50 bg-coal/40">
-          <div className="mx-auto max-w-7xl px-5 py-28 lg:px-8">
-            <div className="grid gap-14 lg:grid-cols-3">
-              <div>
-                <SectionHeading kicker="Learning" title="Education" />
-                <div className="mt-10 space-y-5">
-                  {education.map((ed) => (
-                    <Reveal key={ed.id}>
-                      <div className="card-surface rounded-2xl p-6">
-                        <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full border border-iris/40 bg-panel">
-                          <GraduationCap size={17} className="text-iris" />
-                        </div>
-                        <h3 className="font-display font-semibold">{ed.degree}</h3>
-                        {ed.institution && <p className="mt-1 text-sm text-electric">{ed.institution}</p>}
-                        {ed.period && <p className="mt-2 text-xs text-fog/70">{ed.period}</p>}
+        <section id="education" className="mx-auto max-w-7xl px-5 py-28 lg:px-8">
+          <div className="grid gap-14 lg:grid-cols-3">
+            <div>
+              <SectionHeading kicker="Learning" title="Education" />
+              <div className="mt-10 space-y-5">
+                {education.map((ed) => (
+                  <Reveal key={ed.id}>
+                    <div className="card-surface rounded-2xl p-6">
+                      <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full border border-iris/40 bg-panel">
+                        <GraduationCap size={17} className="text-iris" />
                       </div>
-                    </Reveal>
-                  ))}
-                </div>
+                      <h3 className="font-display font-semibold">{ed.degree}</h3>
+                      {ed.institution && <p className="mt-1 text-sm text-electric">{ed.institution}</p>}
+                      {ed.period && <p className="mt-2 text-xs text-fog/70">{ed.period}</p>}
+                    </div>
+                  </Reveal>
+                ))}
               </div>
+            </div>
 
-              <div>
-                <SectionHeading kicker="Credentials" title="Certifications" />
-                <div className="mt-10 space-y-5">
-                  {certifications.map((c) => (
-                    <Reveal key={c.id}>
-                      <div className="card-surface rounded-2xl p-6">
-                        <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full border border-iris/40 bg-panel">
-                          <Award size={17} className="text-iris" />
-                        </div>
-                        <h3 className="font-display font-semibold">{c.title}</h3>
-                        {c.issuer && <p className="mt-1 text-sm text-electric">{c.issuer}</p>}
-                        {c.year && <p className="mt-2 text-xs text-fog/70">{c.year}</p>}
+            <div>
+              <SectionHeading kicker="Credentials" title="Certifications" />
+              <div className="mt-10 space-y-5">
+                {certifications.map((c) => (
+                  <Reveal key={c.id}>
+                    <div className="card-surface rounded-2xl p-6">
+                      <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full border border-iris/40 bg-panel">
+                        <Award size={17} className="text-iris" />
                       </div>
-                    </Reveal>
-                  ))}
-                </div>
+                      <h3 className="font-display font-semibold">{c.title}</h3>
+                      {c.issuer && <p className="mt-1 text-sm text-electric">{c.issuer}</p>}
+                      {c.year && <p className="mt-2 text-xs text-fog/70">{c.year}</p>}
+                    </div>
+                  </Reveal>
+                ))}
               </div>
+            </div>
 
-              <div>
-                <SectionHeading kicker="Recognition" title="Achievements" />
-                <div className="mt-10 space-y-4">
-                  {achievements.map((a) => (
-                    <Reveal key={a.id}>
-                      <div className="card-surface flex gap-4 rounded-2xl p-5 transition-colors hover:border-electric/40">
-                        <Trophy size={18} className="mt-0.5 shrink-0 text-glow" />
-                        <div>
-                          <h3 className="font-display text-sm font-semibold">{a.title}</h3>
-                          <p className="mt-1 text-sm leading-relaxed text-fog">{a.description}</p>
-                        </div>
+            <div>
+              <SectionHeading kicker="Recognition" title="Achievements" />
+              <div className="mt-10 space-y-4">
+                {achievements.map((a) => (
+                  <Reveal key={a.id}>
+                    <div className="card-surface flex gap-4 rounded-2xl p-5 transition-colors hover:border-electric/40">
+                      <Trophy size={18} className="mt-0.5 shrink-0 text-glow" />
+                      <div>
+                        <h3 className="font-display text-sm font-semibold">{a.title}</h3>
+                        <p className="mt-1 text-sm leading-relaxed text-fog">{a.description}</p>
                       </div>
-                    </Reveal>
-                  ))}
-                </div>
+                    </div>
+                  </Reveal>
+                ))}
               </div>
             </div>
           </div>
         </section>
 
         {/* RESUME */}
-        <section id="resume" className="mx-auto max-w-7xl px-5 py-24 lg:px-8">
+        <section id="resume" className="mx-auto max-w-7xl px-5 pb-24 lg:px-8">
           <Reveal>
             <div className="card-surface relative overflow-hidden rounded-3xl p-10 sm:p-14">
               <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-iris/20 blur-[100px]" />
@@ -517,13 +679,5 @@ export default async function Home() {
 
       <Footer />
     </>
-  );
-}
-
-function GithubIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4">
-      <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.15c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.02 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
-    </svg>
   );
 }

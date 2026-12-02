@@ -30,8 +30,10 @@ export async function Footer() {
           <ul className="space-y-2 text-sm text-fog">
             {[
               ["About", "#about"],
-              ["Experience", "#experience"],
+              ["Expertise", "#expertise"],
+              ["Industries", "#industries"],
               ["Projects", "#projects"],
+              ["Growth", "#growth"],
               ["Contact", "#contact"],
             ].map(([label, href]) => (
               <li key={href}>

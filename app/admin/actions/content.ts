@@ -34,7 +34,8 @@ export async function saveProjectAction(
 
     const githubUrl = str(formData, "githubUrl");
     const demoUrl = str(formData, "demoUrl");
-    for (const [label, url] of [["GitHub URL", githubUrl], ["Demo URL", demoUrl]] as const) {
+    const linkedinUrl = str(formData, "linkedinUrl");
+    for (const [label, url] of [["GitHub URL", githubUrl], ["Demo URL", demoUrl], ["LinkedIn URL", linkedinUrl]] as const) {
       if (url && !/^https?:\/\//i.test(url)) {
         return { ok: false, error: `${label} must start with http:// or https://` };
       }
@@ -75,10 +76,20 @@ export async function saveProjectAction(
       order: Number(str(formData, "order")) || 0,
       year: str(formData, "year"),
       role: str(formData, "role"),
+      clientName: str(formData, "clientName"),
+      industry: str(formData, "industry"),
       githubUrl,
       demoUrl,
+      linkedinUrl,
       thumbnail: str(formData, "thumbnail"),
+      ogImage: str(formData, "ogImage"),
       technologies: JSON.stringify(technologies),
+      marketingServices: JSON.stringify(
+        str(formData, "marketingServices")
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean)
+      ),
       caseStudy: str(formData, "caseStudy"),
       completionStatus: str(formData, "completionStatus") || "Completed",
       source: str(formData, "source") || "manual",
@@ -143,10 +154,15 @@ export async function duplicateProjectAction(formData: FormData): Promise<void> 
       order: src.order,
       year: src.year,
       role: src.role,
+      clientName: src.clientName,
+      industry: src.industry,
       githubUrl: src.githubUrl,
       demoUrl: src.demoUrl,
+      linkedinUrl: src.linkedinUrl,
       thumbnail: src.thumbnail,
+      ogImage: src.ogImage,
       technologies: src.technologies,
+      marketingServices: src.marketingServices,
       caseStudy: src.caseStudy,
       completionStatus: src.completionStatus,
       source: src.source,
@@ -179,6 +195,8 @@ const ENTITIES = {
   education: { model: () => prisma.education, fields: ["degree", "institution", "period", "description"] },
   certifications: { model: () => prisma.certification, fields: ["title", "issuer", "year"] },
   achievements: { model: () => prisma.achievement, fields: ["title", "description"] },
+  industries: { model: () => prisma.industry, fields: ["name", "slug", "description"] },
+  marketing: { model: () => prisma.marketingService, fields: ["name", "category", "description"] },
 } as const;
 
 export type EntityName = keyof typeof ENTITIES;
@@ -205,6 +223,13 @@ export async function saveEntityAction(
     data.order = Number(str(formData, "order")) || 0;
     if (entity === "skills" && (!data.name || !data.category)) {
       return { ok: false, error: "Name and category are required." };
+    }
+    if (entity === "industries") {
+      data.slug = slugify(String(data.slug || data.name));
+      if (!data.name || !data.slug) return { ok: false, error: "Name is required." };
+    }
+    if (entity === "marketing" && !data.name) {
+      return { ok: false, error: "Service name is required." };
     }
     const model = cfg.model() as never;
     if (id) {
@@ -386,9 +411,14 @@ export async function importManualProjectAction(
       : [];
     const demoUrl = str(formData, "demoUrl");
     const githubUrl = str(formData, "githubUrl");
-    for (const [label, url] of [["Demo URL", demoUrl], ["GitHub URL", githubUrl]] as const) {
+    const linkedinUrl = str(formData, "linkedinUrl");
+    for (const [label, url] of [["Demo URL", demoUrl], ["GitHub URL", githubUrl], ["LinkedIn URL", linkedinUrl]] as const) {
       if (url && !/^https?:\/\//i.test(url)) return { ok: false, error: `${label} must be a valid URL.` };
     }
+    const mktServices = str(formData, "marketingServices")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
     const created = await prisma.project.create({
       data: {
         slug: `${slugify(title) || "project"}-${Date.now().toString(36)}`,
@@ -396,13 +426,17 @@ export async function importManualProjectAction(
         tagline: str(formData, "tagline"),
         description: str(formData, "description"),
         category: str(formData, "category") || "Web Application",
+        industry: str(formData, "industry"),
+        clientName: str(formData, "clientName"),
         status: "DRAFT",
         featured: false,
         year: str(formData, "year"),
         role: str(formData, "role"),
         githubUrl,
         demoUrl,
+        linkedinUrl,
         technologies: JSON.stringify(technologies),
+        marketingServices: JSON.stringify(mktServices),
         caseStudy: str(formData, "notes"),
         completionStatus: "Draft",
         source: str(formData, "source") || "linkedin",

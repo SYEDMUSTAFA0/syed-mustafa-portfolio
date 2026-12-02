@@ -12,6 +12,8 @@ export type BrowserProject = {
   tagline: string;
   description: string;
   category: string;
+  industry: string;
+  clientName: string;
   year: string;
   technologies: string;
   featured: boolean;
@@ -26,10 +28,14 @@ export function ProjectsBrowser({ projects }: { projects: BrowserProject[] }) {
   const [category, setCategory] = useState("All");
   const [tech, setTech] = useState("All");
 
-  const categories = useMemo(
-    () => ["All", ...Array.from(new Set(projects.map((p) => p.category)))],
-    [projects]
-  );
+  const categories = useMemo(() => {
+    const set = new Set<string>();
+    projects.forEach((p) => {
+      if (p.category) set.add(p.category);
+      if (p.industry) set.add(p.industry);
+    });
+    return ["All", ...Array.from(set)];
+  }, [projects]);
   const techs = useMemo(() => {
     const set = new Set<string>();
     projects.forEach((p) => parseJsonArray(p.technologies).forEach((t) => set.add(t)));
@@ -39,7 +45,7 @@ export function ProjectsBrowser({ projects }: { projects: BrowserProject[] }) {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return projects.filter((p) => {
-      if (category !== "All" && p.category !== category) return false;
+      if (category !== "All" && p.category !== category && p.industry !== category) return false;
       if (tech !== "All" && !parseJsonArray(p.technologies).includes(tech)) return false;
       if (!q) return true;
       const hay = `${p.title} ${p.tagline} ${p.description} ${p.category} ${p.technologies}`.toLowerCase();
@@ -155,7 +161,7 @@ function ProjectCard({ project: p }: { project: BrowserProject }) {
               </span>
             )}
             <span className="rounded-full bg-ink/60 px-2.5 py-1 text-[10px] uppercase tracking-wider text-fog backdrop-blur">
-              {p.category}
+              {p.industry || p.category}
             </span>
           </div>
           <div className="absolute bottom-4 right-4 translate-y-2 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
@@ -169,7 +175,12 @@ function ProjectCard({ project: p }: { project: BrowserProject }) {
       <div className="flex flex-1 flex-col p-5">
         <div className="mb-1 flex items-start justify-between gap-3">
           <h3 className="font-display text-lg font-semibold text-mist">{p.title}</h3>
-          {p.year && <span className="shrink-0 text-xs text-fog/70">{p.year}</span>}
+          <div className="flex shrink-0 items-center gap-2">
+            {p.clientName && (
+              <span className="rounded bg-white/5 px-1.5 py-0.5 text-[10px] text-fog/80">{p.clientName}</span>
+            )}
+            {p.year && <span className="text-xs text-fog/70">{p.year}</span>}
+          </div>
         </div>
         <p className="mb-4 text-sm leading-relaxed text-fog">{p.tagline}</p>
 

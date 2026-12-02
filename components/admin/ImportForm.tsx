@@ -45,6 +45,14 @@ export function ImportForm() {
           <textarea name="description" rows={4} placeholder="Paste the project description…" className={inputCls} />
         </div>
         <div>
+          <label className={labelCls}>Client / brand name</label>
+          <input name="clientName" placeholder="Only if public/confirmed" className={inputCls} />
+        </div>
+        <div>
+          <label className={labelCls}>Industry</label>
+          <input name="industry" placeholder="e.g. E-commerce & Online Retail" className={inputCls} />
+        </div>
+        <div>
           <label className={labelCls}>Category</label>
           <input name="category" placeholder="Web Application" className={inputCls} />
         </div>
@@ -61,12 +69,20 @@ export function ImportForm() {
           <input name="technologies" placeholder="React, Node.js, PostgreSQL" className={inputCls} />
         </div>
         <div>
-          <label className={labelCls}>Live demo URL</label>
+          <label className={labelCls}>Marketing services (comma separated)</label>
+          <input name="marketingServices" placeholder="Lead generation, SEO, Meta Ads" className={inputCls} />
+        </div>
+        <div>
+          <label className={labelCls}>Live project URL</label>
           <input name="demoUrl" type="url" placeholder="https://…" className={inputCls} />
         </div>
         <div>
           <label className={labelCls}>GitHub URL</label>
           <input name="githubUrl" type="url" placeholder="https://github.com/…" className={inputCls} />
+        </div>
+        <div>
+          <label className={labelCls}>LinkedIn project URL</label>
+          <input name="linkedinUrl" type="url" placeholder="https://linkedin.com/…" className={inputCls} />
         </div>
         <div className="sm:col-span-2">
           <label className={labelCls}>Extra notes / case study notes</label>

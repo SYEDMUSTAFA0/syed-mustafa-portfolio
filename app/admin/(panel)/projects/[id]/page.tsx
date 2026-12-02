@@ -17,10 +17,14 @@ export default async function EditProjectPage({
 }) {
   const { id } = await params;
   const { saved } = await searchParams;
-  const project = await prisma.project.findUnique({
-    where: { id },
-    include: { images: { orderBy: { order: "asc" } } },
-  });
+  const [project, industries, services] = await Promise.all([
+    prisma.project.findUnique({
+      where: { id },
+      include: { images: { orderBy: { order: "asc" } } },
+    }),
+    prisma.industry.findMany({ orderBy: { order: "asc" }, select: { name: true } }),
+    prisma.marketingService.findMany({ orderBy: { order: "asc" }, select: { name: true } }),
+  ]);
   if (!project) notFound();
 
   return (
@@ -52,6 +56,8 @@ export default async function EditProjectPage({
             ...project,
             images: project.images.map((i) => ({ url: i.url, caption: i.caption })),
           }}
+          industries={industries.map((i) => i.name)}
+          marketingServices={services.map((s) => s.name)}
         />
       </div>
       <div className="mt-6 flex justify-end">

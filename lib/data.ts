@@ -57,3 +57,9 @@ export const getCertifications = () =>
 
 export const getAchievements = () =>
   prisma.achievement.findMany({ orderBy: { order: "asc" } });
+
+export const getIndustries = () =>
+  prisma.industry.findMany({ orderBy: { order: "asc" } });
+
+export const getMarketingServices = () =>
+  prisma.marketingService.findMany({ orderBy: [{ category: "asc" }, { order: "asc" }] });

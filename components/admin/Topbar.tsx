@@ -14,6 +14,8 @@ const TITLES: [RegExp, string][] = [
   [/^\/admin\/education/, "Education"],
   [/^\/admin\/certifications/, "Certifications"],
   [/^\/admin\/achievements/, "Achievements"],
+  [/^\/admin\/industries/, "Industries"],
+  [/^\/admin\/marketing/, "Marketing Services"],
   [/^\/admin\/resume/, "Resume"],
   [/^\/admin\/messages/, "Contact Messages"],
   [/^\/admin\/github/, "GitHub Integration"],

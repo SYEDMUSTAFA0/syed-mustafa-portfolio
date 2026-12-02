@@ -10,6 +10,7 @@
     "postinstall": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "node prisma/seed.mjs",
+    "db:patch": "node prisma/patch-content.mjs",
     "db:studio": "prisma studio",
     "admin:reset": "node scripts/admin-reset.mjs"
   },
