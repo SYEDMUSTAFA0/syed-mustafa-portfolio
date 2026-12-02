@@ -1,4 +1,4 @@
-import { AtelierPortfolio, type AtelierProject } from "@/components/atelier/AtelierPortfolio";
+import { AICommandPortfolio, type AIProject } from "@/components/ai/AICommandPortfolio";
 import {
   getCertifications,
   getEducation,
@@ -26,7 +26,7 @@ export default async function Home() {
     showExperience ? getExperience() : Promise.resolve([]),
   ]);
 
-  const publicProjects: AtelierProject[] = projects.map((project) => ({
+  const publicProjects: AIProject[] = projects.map((project) => ({
     slug: project.slug,
     title: project.title,
     tagline: project.tagline,
@@ -43,7 +43,7 @@ export default async function Home() {
     media: project.thumbnail || project.ogImage || project.images[0]?.url || null,
   }));
 
-  return <AtelierPortfolio
+  return <AICommandPortfolio
     settings={settings}
     projects={publicProjects}
     skills={skills.map((skill) => ({ name: skill.name, category: skill.category }))}
