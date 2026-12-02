@@ -8,7 +8,7 @@ import type { ActionResult } from "@/app/admin/actions/auth";
 export type SettingField = {
   name: string;
   label: string;
-  type?: "text" | "textarea" | "url";
+  type?: "text" | "textarea" | "url" | "checkbox";
   placeholder?: string;
   rows?: number;
   defaultValue?: string;
@@ -34,7 +34,21 @@ export function SettingsForm({ sections }: { sections: { title: string; fields: 
                 <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-fog/70">
                   {f.label}
                 </label>
-                {f.type === "textarea" ? (
+                {f.type === "checkbox" ? (
+                  <>
+                    <input type="hidden" name={"__present_" + f.name} value="true" />
+                    <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-line bg-panel/40 px-4 py-3 text-sm text-mist">
+                      <input
+                        name={f.name}
+                        type="checkbox"
+                        value="true"
+                        defaultChecked={f.defaultValue === "true"}
+                        className="h-4 w-4 accent-orange-400"
+                      />
+                      Show on the public portfolio
+                    </label>
+                  </>
+                ) : f.type === "textarea" ? (
                   <textarea
                     name={f.name}
                     rows={f.rows ?? 4}

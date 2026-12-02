@@ -48,6 +48,12 @@ export default async function SettingsPage() {
         f("theme", "Theme", { placeholder: "dark", defaultValue: v("theme") || "dark" }),
       ],
     },
+    {
+      title: "Public content visibility",
+      fields: [
+        f("show_experience", "Professional experience", { type: "checkbox", defaultValue: v("show_experience") }),
+      ],
+    },
   ];
 
   return (

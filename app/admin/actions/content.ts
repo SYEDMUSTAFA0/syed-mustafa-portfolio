@@ -270,7 +270,7 @@ export async function saveSettingsAction(
       "hero_primary_cta", "hero_secondary_cta", "location", "email", "phone",
       "github_url", "linkedin_url", "resume_url", "about",
       "seo_title", "seo_description", "seo_keywords",
-      "accent_color", "theme",
+      "accent_color", "theme", "show_experience",
     ]);
     for (const [key, value] of formData.entries()) {
       if (!allowed.has(key)) continue;
@@ -284,6 +284,14 @@ export async function saveSettingsAction(
         create: { key, value: v },
       });
     }
+      if (formData.has("__present_show_experience")) {
+        const value = formData.get("show_experience") === "true" ? "true" : "false";
+        await prisma.setting.upsert({
+          where: { key: "show_experience" },
+          update: { value },
+          create: { key: "show_experience", value },
+        });
+      }
     await logActivity(admin.id, "update", "settings");
     refresh();
     return { ok: true, message: "Settings saved." };
