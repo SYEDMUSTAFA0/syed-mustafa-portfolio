@@ -4,7 +4,7 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowDown, ArrowUpRight, Code2, ExternalLink, Mail, MoveRight, Send, X } from "lucide-react";
-import { AICommandWorld } from "./AICommandWorld";
+import { PremiumLabWorld } from "@/components/lab/PremiumLabWorld";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -78,7 +78,7 @@ export function AICommandPortfolio({ settings, projects, skills, industries, edu
   }, []);
 
   return <div className="ai-command" id="top">
-    <div className="ai-fallback" aria-hidden="true" /><AICommandWorld projects={featured.map((project) => ({ title: project.title, image: project.media }))} /><div className="ai-atmosphere" aria-hidden="true" />
+    <div className="ai-fallback" aria-hidden="true" /><PremiumLabWorld /><div className="ai-atmosphere" aria-hidden="true" />
     {activation && <div className="ai-boot" role="status"><div className="ai-boot-core" /><p>INITIALIZING PERSONAL AI SYSTEM</p><button onClick={() => setActivation(false)} aria-label="Skip activation"><X size={16} /> Skip</button></div>}
     <header className="ai-nav"><a href="#top" className="ai-mark" aria-label={name + " home"}><i />SM.AI</a><nav><a href="#projects">Work</a><a href="#modules">Capabilities</a><a href="#contact">Contact</a></nav><span>SYSTEM ONLINE <b /></span></header>
     <main>
