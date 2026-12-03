@@ -31,7 +31,10 @@ export function Topbar({ adminName, adminEmail }: { adminName: string; adminEmai
   const pathname = usePathname();
   const title = TITLES.find(([re]) => re.test(pathname))?.[1] ?? "Admin";
   const [now, setNow] = useState<Date | null>(null);
-  useEffect(() => setNow(new Date()), []);
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => setNow(new Date()));
+    return () => window.cancelAnimationFrame(id);
+  }, []);
 
   return (
     <header className="sticky top-0 z-30 border-b border-line/60 bg-ink/80 backdrop-blur-xl">

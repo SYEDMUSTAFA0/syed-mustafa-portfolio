@@ -47,7 +47,7 @@ export default async function EditProjectPage({
       />
       {saved === "1" && (
         <p className="mb-6 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
-          Project created — it's live if set to Published.
+          Project created — it is live if set to Published.
         </p>
       )}
       <div className="card-surface rounded-2xl p-6 sm:p-8">

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Inter } from "next/font/google";
+import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { getSettings } from "@/lib/data";
 
@@ -10,6 +10,11 @@ const spaceGrotesk = Space_Grotesk({
 
 const inter = Inter({
   variable: "--font-inter",
+  subsets: ["latin"],
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
   subsets: ["latin"],
 });
 
@@ -46,12 +51,22 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       {
         "@type": "Person",
         name: s.site_name || "Syed Mustafa",
-        jobTitle: "Full Stack Developer",
+        jobTitle: "Full Stack Developer | Creative UI Engineer | Digital Growth Specialist",
         url: siteUrl,
         email: `mailto:${s.email || "musu92syed@gmail.com"}`,
         address: { "@type": "PostalAddress", addressLocality: "Bangalore", addressCountry: "IN" },
         sameAs: [s.github_url, s.linkedin_url].filter(Boolean),
-        knowsAbout: ["Angular", "React", "Next.js", "Node.js", "TypeScript", "PHP", "Python", "MySQL", "OpenLayers"],
+        knowsAbout: [
+          "Angular",
+          "React",
+          "Next.js",
+          "Node.js",
+          "TypeScript",
+          "PHP",
+          "Python",
+          "MySQL",
+          "OpenLayers",
+        ],
       },
       {
         "@type": "WebSite",
@@ -61,9 +76,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     ],
   };
   return (
-    <html lang="en" className={`${spaceGrotesk.variable} ${inter.variable} h-full antialiased`}>
+    <html
+      lang="en"
+      className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
+    >
       <body className="min-h-full flex flex-col noise">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
         {children}
       </body>
     </html>
