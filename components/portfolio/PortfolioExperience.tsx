@@ -18,6 +18,7 @@ import { GrowthSection } from "./GrowthSection";
 import { KnowledgeSection } from "./KnowledgeSection";
 import { ExperienceSection } from "./ExperienceSection";
 import { ContactSection } from "./ContactSection";
+import { SectionTextFade } from "./SectionTextFade";
 import type { PortfolioProps } from "./types";
 
 export function PortfolioExperience({
@@ -72,6 +73,9 @@ export function PortfolioExperience({
 
       {/* Subtle Atmospheric Readability Vignette */}
       <div className="quantum-vignette pointer-events-none fixed inset-0 z-[1]" aria-hidden="true" />
+
+      {/* Scroll-driven text fade reveals across all sections */}
+      <SectionTextFade />
 
       {/* Fast Skippable Cinematic AI Activation */}
       <ActivationSequence onComplete={handleBootComplete} />
