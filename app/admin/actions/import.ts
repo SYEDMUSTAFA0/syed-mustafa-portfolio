@@ -16,7 +16,7 @@ import {
 } from "@/lib/import-meta";
 
 function refresh() {
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin", "layout");
 }
 

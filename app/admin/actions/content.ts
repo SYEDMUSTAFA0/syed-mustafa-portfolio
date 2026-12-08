@@ -7,9 +7,8 @@ import { adminOrThrow, type ActionResult } from "./auth";
 import { logActivity } from "@/lib/auth";
 import { slugify } from "@/lib/utils";
 
-const PUBLIC = "/";
 function refresh() {
-  revalidatePath(PUBLIC);
+  revalidatePath("/", "layout");
   revalidatePath("/admin", "layout");
 }
 
