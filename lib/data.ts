@@ -14,10 +14,15 @@ export async function getSetting(key: string, fallback = ""): Promise<string> {
 }
 
 export async function getPublishedProjects(): Promise<ProjectWithImages[]> {
-  return prisma.project.findMany({
+  const projects = await prisma.project.findMany({
     where: { status: "PUBLISHED" },
     include: { images: { orderBy: { order: "asc" } } },
     orderBy: [{ featured: "desc" }, { order: "asc" }, { createdAt: "desc" }],
+  });
+  // Live-website projects first; GitHub-only and link-less projects after.
+  return projects.sort((a, b) => {
+    const tier = (p: ProjectWithImages) => (p.demoUrl ? 0 : 1);
+    return tier(a) - tier(b);
   });
 }
 

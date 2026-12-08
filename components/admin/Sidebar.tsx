@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import {
   Award,
+  Bot,
   Briefcase,
   Building2,
   ChevronLeft,
@@ -40,6 +41,7 @@ const NAV = [
   { href: "/admin/marketing", label: "Marketing Services", icon: TrendingUp },
   { href: "/admin/resume", label: "Resume", icon: ScrollText },
   { href: "/admin/messages", label: "Messages", icon: Mail },
+  { href: "/admin/assistant", label: "AI Personal Assistant", icon: Bot },
   { href: "/admin/github", label: "GitHub Sync", icon: Rocket },
   { href: "/admin/import", label: "Import Projects", icon: FolderKanban },
   { href: "/admin/settings", label: "Website Settings", icon: Settings },

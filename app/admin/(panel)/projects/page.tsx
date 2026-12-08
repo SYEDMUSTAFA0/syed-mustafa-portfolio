@@ -106,6 +106,25 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
                         {p.title}
                       </Link>
                       <p className="mt-0.5 max-w-56 truncate text-xs text-fog/60">{p.tagline}</p>
+                      <div className="mt-1.5 flex flex-wrap gap-1">
+                        {p.attribution && p.attribution !== "personal" && (
+                          <Badge tone={p.attribution === "reference" ? "amber" : "blue"}>
+                            {p.attribution}
+                          </Badge>
+                        )}
+                        {!p.thumbnail && !p.ogImage && (
+                          <Badge tone="amber">no image</Badge>
+                        )}
+                        {!p.description && (
+                          <Badge tone="amber">no description</Badge>
+                        )}
+                        {p.metaError && (
+                          <Badge tone="red">fetch error</Badge>
+                        )}
+                        {!p.demoUrl && !p.githubUrl && (
+                          <Badge tone="neutral">no link</Badge>
+                        )}
+                      </div>
                     </td>
                     <td className="px-4 py-4 text-fog">{p.category}</td>
                     <td className="px-4 py-4">

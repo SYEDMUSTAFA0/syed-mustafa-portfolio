@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { adminOrThrow, type ActionResult } from "./auth";
 import { logActivity } from "@/lib/auth";
@@ -163,6 +164,137 @@ export async function importProjectFromUrlAction(
       return { ok: false, error: "Session expired." };
     }
     return { ok: false, error: "Import failed." };
+  }
+}
+
+// ---------- Project metadata refresh ----------
+
+export interface ProjectMetaPreview {
+  ok: boolean;
+  error?: string;
+  url?: string;
+  finalUrl?: string;
+  title?: string;
+  description?: string;
+  siteName?: string;
+  image?: string;
+  imageSource?: string;
+  techHints?: string[];
+  warnings?: string[];
+}
+
+// Fetch OG metadata for an existing project's URL — preview only, nothing saved.
+export async function fetchProjectMetadataAction(
+  projectId: string
+): Promise<ProjectMetaPreview> {
+  try {
+    await adminOrThrow();
+  } catch {
+    return { ok: false, error: "Session expired. Please log in again." };
+  }
+  const project = await prisma.project.findUnique({ where: { id: projectId } });
+  if (!project) return { ok: false, error: "Project not found." };
+  const url = project.demoUrl || project.metaSourceUrl || "";
+  if (!/^https?:\/\//i.test(url)) {
+    return { ok: false, error: "This project has no http(s) URL to fetch metadata from." };
+  }
+  if (!rateLimit(`project-meta:${projectId}`, 8, 10 * 60_000)) {
+    return { ok: false, error: "Too many fetches — try again in a few minutes." };
+  }
+  try {
+    let meta = await fetchSiteMetadata(url);
+    meta = await withScreenshotFallback(meta, true);
+    return {
+      ok: true,
+      url: meta.requestedUrl,
+      finalUrl: meta.finalUrl,
+      title: meta.title,
+      description: meta.description,
+      siteName: meta.siteName,
+      image: meta.image,
+      imageSource: meta.imageSource,
+      techHints: meta.techHints,
+      warnings: meta.warnings,
+    };
+  } catch (e) {
+    if (e instanceof UnsafeUrlError) return { ok: false, error: e.message };
+    if (e instanceof FetchFailedError) return { ok: false, error: e.message };
+    return { ok: false, error: "Metadata fetch failed." };
+  }
+}
+
+// Apply fetched metadata to the project. mode "empty" only fills blank fields;
+// mode "overwrite" also replaces curated fields. Manual edits are never touched
+// unless overwrite is explicitly chosen.
+export async function applyProjectMetadataAction(input: {
+  projectId: string;
+  mode: "empty" | "overwrite";
+}): Promise<ActionResult> {
+  try {
+    const admin = await adminOrThrow();
+    const project = await prisma.project.findUnique({ where: { id: input.projectId } });
+    if (!project) return { ok: false, error: "Project not found." };
+    const url = project.demoUrl || project.metaSourceUrl || "";
+    if (!/^https?:\/\//i.test(url)) {
+      return { ok: false, error: "No fetchable URL on this project." };
+    }
+
+    let meta: SiteMetadata;
+    try {
+      meta = await withScreenshotFallback(await fetchSiteMetadata(url), true);
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "Fetch failed.";
+      await prisma.project.update({
+        where: { id: project.id },
+        data: { metaError: msg, metaFetchedAt: new Date().toISOString(), metaSourceUrl: url },
+      });
+      return { ok: false, error: `Fetch failed: ${msg}` };
+    }
+
+    const overwrite = input.mode === "overwrite";
+    const image = meta.image || "";
+    const existingTech = new Set(
+      (() => {
+        try {
+          const v = JSON.parse(project.technologies);
+          return Array.isArray(v) ? v.map(String) : [];
+        } catch {
+          return [];
+        }
+      })()
+    );
+    const mergedTech = [...existingTech, ...meta.techHints.filter((t) => !existingTech.has(t))];
+
+    const data: Prisma.ProjectUpdateInput = {
+      metaSourceUrl: url,
+      metaFetchedAt: new Date().toISOString(),
+      metaError: "",
+      technologies: JSON.stringify(mergedTech),
+    };
+    if (image && (overwrite || !project.thumbnail)) data.thumbnail = image;
+    if (image && (overwrite || !project.ogImage)) data.ogImage = image;
+    if (meta.description && (overwrite || !project.tagline)) {
+      data.tagline = meta.description.slice(0, 300);
+    }
+    if (meta.title && overwrite && meta.title !== project.title) {
+      data.title = meta.title.slice(0, 200);
+    }
+
+    await prisma.project.update({ where: { id: project.id }, data });
+    await logActivity(admin.id, "meta_refresh", "project", project.id, `${input.mode}:${url}`);
+    refresh();
+    return {
+      ok: true,
+      message:
+        input.mode === "overwrite"
+          ? "Metadata applied (overwrote curated fields)."
+          : "Metadata applied to empty fields only — manual edits preserved.",
+    };
+  } catch (e) {
+    if (e instanceof Error && e.message === "UNAUTHORIZED") {
+      return { ok: false, error: "Session expired." };
+    }
+    return { ok: false, error: "Could not apply metadata." };
   }
 }
 

@@ -25,6 +25,16 @@ export interface SiteMetadata {
   imageSource: string;
   siteName: string;
   warnings: string[];
+  /** Visible h1–h3 texts found on the page (max 12) */
+  headings: string[];
+  /** First meaningful paragraph texts (max 8, ~600 chars each) */
+  paragraphs: string[];
+  /** <meta name="generator"> value, if present */
+  generator: string;
+  /** Technology signatures detected in markup/headers (verified only) */
+  techHints: string[];
+  /** Page <html lang> if present */
+  lang: string;
 }
 
 export class UnsafeUrlError extends Error {}
@@ -217,6 +227,102 @@ function titleTag(html: string): string {
   return m?.[1] ? decodeEntities(m[1].replace(/\s+/g, " ").trim()) : "";
 }
 
+// ---------- Visible content extraction ----------
+
+function stripNoise(html: string): string {
+  return html
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<svg[\s\S]*?<\/svg>/gi, " ")
+    .replace(/<noscript[\s\S]*?<\/noscript>/gi, " ")
+    .replace(/<!--[\s\S]*?-->/g, " ");
+}
+
+function extractTags(html: string, tag: string, max: number): string[] {
+  const re = new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, "gi");
+  const out: string[] = [];
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(html)) && out.length < max) {
+    const text = decodeEntities(
+      m[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()
+    );
+    if (text.length >= 3) out.push(text.slice(0, 600));
+  }
+  return out;
+}
+
+function extractParagraphs(html: string, max: number): string[] {
+  const out: string[] = [];
+  for (const p of extractTags(html, "p", max * 3)) {
+    if (p.length >= 40 && p.length <= 600 && !out.includes(p)) out.push(p);
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+function htmlLang(html: string): string {
+  const m = html.match(/<html[^>]+lang=["']([^"']+)["']/i);
+  return m?.[1] ?? "";
+}
+
+// ---------- Tech signature detection (only verified markers) ----------
+
+const TECH_SIGNATURES: [RegExp, string][] = [
+  [/_next\/static|__NEXT_DATA__|\/_next\//i, "Next.js"],
+  [/wp-content|wp-includes|wp-json|wp-emoji/i, "WordPress"],
+  [/data-reactroot|__react|react-dom|react\.production|react@/i, "React"],
+  [/__vue__|data-v-[0-9a-f]{6,}|vue\.runtime|vue\.global/i, "Vue.js"],
+  [/ng-version|_ngcontent|_nghost|angular(?:\.min)?\.js|zone\.js/i, "Angular"],
+  [/astro-island|\/_astro\/|data-astro-cid/i, "Astro"],
+  [/svelte/i, "Svelte"],
+  [/webflow/i, "Webflow"],
+  [/wixstatic|wix\.com|X-Wix/i, "Wix"],
+  [/cdn\.shopify|Shopify\.theme/i, "Shopify"],
+  [/three\.(module|min)\.js|three@0\.|unpkg\.com\/three|jspm\.dev\/three/i, "Three.js"],
+  [/gsap/i, "GSAP"],
+  [/bootstrap(\.min)?\.(css|js)|bootstrap@/i, "Bootstrap"],
+  [/jquery[-.](min\.)?[0-9]|jquery\.min\.js|jquery@/i, "jQuery"],
+  [/laravel_session|csrf-token["']?\s*content=["'][^"']*laravel/i, "Laravel"],
+  [/csrfmiddlewaretoken|django/i, "Django"],
+  [/csrf-param|data-turbo|rails-ujs/i, "Ruby on Rails"],
+  [/vite\/|\/assets\/index-[\w-]+\.js|@vitejs/i, "Vite"],
+  [/vercel\.live|\/_vercel\//i, "Vercel"],
+  [/netlify/i, "Netlify"],
+  [/framer\.com|framerusercontent/i, "Framer"],
+  [/squarespace/i, "Squarespace"],
+  [/hubspot|hs-scripts/i, "HubSpot"],
+  [/stripe\.com\/v\d|js\.stripe\.com/i, "Stripe"],
+  [/clerk\.|clerk\.js/i, "Clerk"],
+  [/firebase|firebaseapp/i, "Firebase"],
+  [/supabase/i, "Supabase"],
+  [/algolia/i, "Algolia"],
+  [/mapbox/i, "Mapbox"],
+  [/leaflet/i, "Leaflet"],
+  [/swiper/i, "Swiper"],
+  [/slick/i, "Slick Carousel"],
+  [/lenis/i, "Lenis"],
+];
+
+function detectTech(html: string, headers: Headers): string[] {
+  const found = new Set<string>();
+  const haystack = html.slice(0, 400_000);
+  for (const [re, name] of TECH_SIGNATURES) {
+    if (re.test(haystack)) found.add(name);
+  }
+  const poweredBy = headers.get("x-powered-by")?.toLowerCase() ?? "";
+  const server = headers.get("server")?.toLowerCase() ?? "";
+  if (/php/.test(poweredBy)) found.add("PHP");
+  if (/express/.test(poweredBy)) found.add("Node.js / Express");
+  if (/next/.test(poweredBy)) found.add("Next.js");
+  if (/cloudflare/.test(server)) found.add("Cloudflare");
+  // common meta generator names
+  const gen = metaContent(html, ["generator"]).toLowerCase();
+  if (gen.includes("wordpress")) found.add("WordPress");
+  if (gen.includes("wix")) found.add("Wix");
+  if (gen.includes("squarespace")) found.add("Squarespace");
+  return [...found].sort();
+}
+
 function absoluteUrl(maybe: string, base: string): string {
   if (!maybe) return "";
   try {
@@ -306,6 +412,14 @@ export async function fetchSiteMetadata(inputUrl: string): Promise<SiteMetadata>
   }
   if (!description) warnings.push("No description meta tag found.");
 
+  const cleanHtml = stripNoise(html);
+  const headings = [
+    ...extractTags(cleanHtml, "h1", 6),
+    ...extractTags(cleanHtml, "h2", 12),
+    ...extractTags(cleanHtml, "h3", 12),
+  ].slice(0, 12);
+  const paragraphs = extractParagraphs(cleanHtml, 8);
+
   const out: SiteMetadata = {
     requestedUrl: trimmed,
     finalUrl: ogUrl || finalUrl,
@@ -315,6 +429,11 @@ export async function fetchSiteMetadata(inputUrl: string): Promise<SiteMetadata>
     imageSource,
     siteName,
     warnings,
+    headings,
+    paragraphs,
+    generator: metaContent(html, ["generator"]),
+    techHints: detectTech(html, res.headers),
+    lang: htmlLang(html),
   };
   cacheSet(key, out);
   return out;

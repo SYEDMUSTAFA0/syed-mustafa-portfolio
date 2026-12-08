@@ -50,6 +50,7 @@ export default async function Home() {
         role: project.role,
         clientName: project.clientName,
         technologies: parseJsonArray(project.technologies),
+        features: parseJsonArray(project.features),
         featured: project.featured,
         completionStatus: project.completionStatus,
         githubUrl: project.githubUrl,

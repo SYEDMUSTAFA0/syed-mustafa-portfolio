@@ -51,6 +51,16 @@ export async function saveProjectAction(
       return { ok: false, error: "Technologies must be a comma-separated list or valid JSON." };
     }
 
+    let features: string[] = [];
+    try {
+      const raw = str(formData, "features");
+      features = raw
+        ? raw.split("\n").map((s) => s.trim()).filter(Boolean)
+        : JSON.parse(str(formData, "featuresJson") || "[]");
+    } catch {
+      return { ok: false, error: "Features must be one per line or valid JSON." };
+    }
+
     // gallery images: JSON array [{url,caption}]
     let images: { url: string; caption: string; order: number }[] = [];
     try {
@@ -84,6 +94,7 @@ export async function saveProjectAction(
       thumbnail: str(formData, "thumbnail"),
       ogImage: str(formData, "ogImage"),
       technologies: JSON.stringify(technologies),
+      features: JSON.stringify(features),
       marketingServices: JSON.stringify(
         str(formData, "marketingServices")
           .split(",")
@@ -93,7 +104,11 @@ export async function saveProjectAction(
       caseStudy: str(formData, "caseStudy"),
       completionStatus: str(formData, "completionStatus") || "Completed",
       source: str(formData, "source") || "manual",
+      attribution: str(formData, "attribution") || "personal",
     };
+    if (!["personal", "contributed", "client", "reference"].includes(data.attribution)) {
+      data.attribution = "personal";
+    }
     if (!["DRAFT", "PUBLISHED", "ARCHIVED"].includes(data.status)) {
       return { ok: false, error: "Invalid status." };
     }

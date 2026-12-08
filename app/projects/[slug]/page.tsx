@@ -95,6 +95,7 @@ export default async function ProjectPage({ params }: Params) {
   });
 
   const techs = parseJsonArray(project.technologies);
+  const features = parseJsonArray(project.features);
   const mktServices = parseJsonArray(project.marketingServices);
   const siteName = settings.site_name || "Syed Mustafa";
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
@@ -250,6 +251,25 @@ export default async function ProjectPage({ params }: Params) {
           <p className="mt-4 text-base leading-relaxed text-mist sm:text-lg">
             {project.description}
           </p>
+
+          {features.length > 0 && (
+            <div className="mt-8">
+              <p className="font-mono text-xs tracking-[0.16em] text-[#849eb3] uppercase">
+                Key Features &amp; Functionality
+              </p>
+              <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                {features.map((f) => (
+                  <li
+                    key={f}
+                    className="flex gap-3 rounded-xl border border-cyan-200/12 bg-[#061220]/60 px-4 py-3 text-sm leading-relaxed text-[#c5dbe9]"
+                  >
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-300" />
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           <CaseStudy text={project.caseStudy} />
 

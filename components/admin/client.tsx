@@ -87,13 +87,18 @@ export function UnsavedGuard() {
   const dirty = useRef(false);
   useEffect(() => {
     const mark = () => { dirty.current = true; };
+    const clear = () => { dirty.current = false; };
     const handler = (e: BeforeUnloadEvent) => {
       if (dirty.current) { e.preventDefault(); }
     };
     window.addEventListener("input", mark);
+    window.addEventListener("submit", clear, true);
+    window.addEventListener("portfolio:saved", clear);
     window.addEventListener("beforeunload", handler);
     return () => {
       window.removeEventListener("input", mark);
+      window.removeEventListener("submit", clear, true);
+      window.removeEventListener("portfolio:saved", clear);
       window.removeEventListener("beforeunload", handler);
     };
   }, []);

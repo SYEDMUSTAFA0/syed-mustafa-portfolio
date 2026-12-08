@@ -6,6 +6,7 @@ import { Loader2 } from "lucide-react";
 import { saveProjectAction } from "@/app/admin/actions/content";
 import type { ActionResult } from "@/app/admin/actions/auth";
 import { ImageField, GalleryEditor, UnsavedGuard } from "./client";
+import { MetadataPanel } from "./MetadataPanel";
 import { cn, parseJsonArray } from "@/lib/utils";
 
 type Project = {
@@ -32,6 +33,11 @@ type Project = {
   caseStudy: string;
   completionStatus: string;
   source: string;
+  metaSourceUrl: string;
+  metaFetchedAt: string;
+  metaError: string;
+  attribution: string;
+  features: string;
   images: { url: string; caption: string }[];
 };
 
@@ -62,6 +68,7 @@ export function ProjectForm({
   useEffect(() => {
     if (state?.ok && project && !fired.current) {
       fired.current = true;
+      window.dispatchEvent(new Event("portfolio:saved"));
       router.refresh();
     }
   }, [state, project, router]);
@@ -71,6 +78,7 @@ export function ProjectForm({
   const [mktInput, setMktInput] = useState("");
   const existingMkt = project ? parseJsonArray(project.marketingServices) : [];
   const allMkt = Array.from(new Set([...existingMkt, ...mktInput.split(",").map((s) => s.trim()).filter(Boolean)]));
+  const existingFeatures = project ? parseJsonArray(project.features).join("\n") : "";
 
   return (
     <form action={formAction} className="space-y-6">
@@ -78,6 +86,16 @@ export function ProjectForm({
       {project && <input type="hidden" name="id" value={project.id} />}
       <input type="hidden" name="technologies" value={allTech.join(",")} />
       <input type="hidden" name="marketingServices" value={allMkt.join(",")} />
+
+      {project && (
+        <MetadataPanel
+          projectId={project.id}
+          demoUrl={project.demoUrl}
+          metaSourceUrl={project.metaSourceUrl}
+          metaFetchedAt={project.metaFetchedAt}
+          metaError={project.metaError}
+        />
+      )}
 
       {/* Tabs */}
       <div className="flex flex-wrap gap-1 rounded-xl border border-line bg-panel/40 p-1">
@@ -96,12 +114,11 @@ export function ProjectForm({
         ))}
       </div>
 
-      {tab === "Details" && (
-        <div className="grid gap-5">
+      <div className={cn("grid gap-5", tab !== "Details" && "hidden")}>
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
               <label className={labelCls}>Title *</label>
-              <input name="title" required defaultValue={project?.title} placeholder="e.g. FundsIndia" className={inputCls} />
+              <input name="title" defaultValue={project?.title} placeholder="e.g. FundsIndia" className={inputCls} />
             </div>
             <div>
               <label className={labelCls}>Slug</label>
@@ -168,6 +185,17 @@ export function ProjectForm({
             <p className="mt-1.5 text-xs text-fog/60">Existing tags are preserved; add new ones above.</p>
           </div>
           <div>
+            <label className={labelCls}>Key features (one per line)</label>
+            <textarea
+              name="features"
+              rows={4}
+              defaultValue={existingFeatures}
+              placeholder={"3D outfit builder on an avatar\n360° rotate & pinch zoom\nCart with free shipping over ₹999"}
+              className={inputCls}
+            />
+            <p className="mt-1.5 text-xs text-fog/60">Shown as a feature list on the public project page.</p>
+          </div>
+          <div>
             <label className={labelCls}>Marketing services provided (comma separated)</label>
             <input
               value={mktInput}
@@ -203,19 +231,15 @@ export function ProjectForm({
               <input name="linkedinUrl" type="url" defaultValue={project?.linkedinUrl} placeholder="https://linkedin.com/…" className={inputCls} />
             </div>
           </div>
-        </div>
-      )}
+      </div>
 
-      {tab === "Media" && (
-        <div className="grid gap-6">
+      <div className={cn("grid gap-6", tab !== "Media" && "hidden")}>
           <ImageField name="thumbnail" defaultValue={project?.thumbnail} label="Thumbnail / card image" />
           <ImageField name="ogImage" defaultValue={project?.ogImage} label="Open Graph image (social sharing) — falls back to thumbnail" />
           <GalleryEditor defaultImages={project?.images ?? []} />
-        </div>
-      )}
+      </div>
 
-      {tab === "Case Study" && (
-        <div>
+      <div className={cn(tab !== "Case Study" && "hidden")}>
           <label className={labelCls}>Case study content</label>
           <textarea
             name="caseStudy"
@@ -227,11 +251,9 @@ export function ProjectForm({
           <p className="mt-2 text-xs text-fog/60">
             Use ### for headings, - for bullet lists, and blank lines between paragraphs.
           </p>
-        </div>
-      )}
+      </div>
 
-      {tab === "Publishing" && (
-        <div className="grid gap-5 sm:grid-cols-2">
+      <div className={cn("grid gap-5 sm:grid-cols-2", tab !== "Publishing" && "hidden")}>
           <div>
             <label className={labelCls}>Status</label>
             <select name="status" defaultValue={project?.status || "DRAFT"} className={inputCls}>
@@ -239,6 +261,16 @@ export function ProjectForm({
               <option value="PUBLISHED">Published — live on portfolio</option>
               <option value="ARCHIVED">Archived — hidden, kept for records</option>
             </select>
+          </div>
+          <div>
+            <label className={labelCls}>Attribution</label>
+            <select name="attribution" defaultValue={project?.attribution || "personal"} className={inputCls}>
+              <option value="personal">Personal — I built this</option>
+              <option value="contributed">Contributed — I worked on this</option>
+              <option value="client">Client website — work for a client</option>
+              <option value="reference">Reference — contribution unconfirmed</option>
+            </select>
+            <p className="mt-1.5 text-xs text-fog/60">Controls how your role is presented publicly.</p>
           </div>
           <div>
             <label className={labelCls}>Completion status</label>
@@ -266,8 +298,7 @@ export function ProjectForm({
             </div>
           )}
           <input type="hidden" name="source" value={project?.source || "manual"} />
-        </div>
-      )}
+      </div>
 
       {state?.error && (
         <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm text-red-300">

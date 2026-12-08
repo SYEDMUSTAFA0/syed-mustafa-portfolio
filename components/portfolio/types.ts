@@ -9,6 +9,7 @@ export type PortfolioProject = {
   role: string;
   clientName: string;
   technologies: string[];
+  features: string[];
   featured: boolean;
   completionStatus: string;
   githubUrl: string;

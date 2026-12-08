@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
   ArrowLeft,
@@ -319,40 +320,122 @@ export function ProjectsSection({
             </div>
           </div>
 
-          {/* Selector Strip */}
+          {/* Project Cards */}
           <div className="mt-8 border-t border-cyan-200/12 pt-6">
-            <div className="mb-3 flex items-center justify-between">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-2 font-mono text-xs tracking-[0.14em] text-[#8ba5b9] uppercase">
                 <Layers size={14} className="text-cyan-300" />
-                Select System ({activeIndex + 1} / {visibleList.length})
+                Project Index ({activeIndex + 1} / {visibleList.length})
+              </span>
+              <span className="font-mono text-[11px] text-[#7c96aa]">
+                Select a card to inspect · live links open in a new tab
               </span>
             </div>
-            <div className="flex gap-3 overflow-x-auto pb-2">
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {visibleList.map((proj, idx) => {
                 const active = proj.slug === current.slug;
+                const imgOk = Boolean(proj.media && !brokenImages[proj.slug]);
+                const summary = proj.tagline || proj.description || proj.ogDescription || "";
                 return (
-                  <button
+                  <article
                     key={proj.slug}
-                    type="button"
-                    onClick={() => selectProject(proj.slug, idx)}
-                    className={`min-w-[210px] shrink-0 rounded-xl border p-3.5 text-left transition-all ${
+                    className={`group flex flex-col overflow-hidden rounded-2xl border transition-all ${
                       active
-                        ? "border-cyan-300/55 bg-cyan-400/14 text-mist"
-                        : "border-cyan-200/12 bg-[#050d17]/80 text-[#96aebf] hover:border-cyan-200/30 hover:text-mist"
+                        ? "border-cyan-300/55 bg-cyan-400/[0.08] shadow-[0_0_0_1px_rgba(56,232,255,0.25)]"
+                        : "border-cyan-200/12 bg-[#050d17]/80 hover:border-cyan-200/35"
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[11px] text-cyan-300">
-                        {String(idx + 1).padStart(2, "0")}
-                      </span>
-                      <span className="truncate font-mono text-[11px] text-[#7c96aa]">
-                        {proj.year || proj.category}
-                      </span>
+                    <button
+                      type="button"
+                      onClick={() => selectProject(proj.slug, idx)}
+                      className="block w-full text-left"
+                      aria-pressed={active}
+                    >
+                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#040910]">
+                        {imgOk ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={proj.media!}
+                            alt={`${proj.title} preview`}
+                            loading="lazy"
+                            onError={() =>
+                              setBrokenImages((prev) => ({ ...prev, [proj.slug]: true }))
+                            }
+                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#071525] via-[#050d17] to-[#0a1226] p-4 text-center">
+                            <Monitor size={22} className="text-cyan-300/70" />
+                            <span className="font-mono text-[10px] tracking-[0.18em] text-[#7e99ae] uppercase">
+                              Preview unavailable
+                            </span>
+                          </div>
+                        )}
+                        {active && (
+                          <span className="absolute left-3 top-3 rounded-md bg-cyan-400/90 px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#030a12] uppercase">
+                            Active
+                          </span>
+                        )}
+                      </div>
+                      <div className="p-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-[11px] text-cyan-300">
+                            {String(idx + 1).padStart(2, "0")}
+                          </span>
+                          <span className="truncate font-mono text-[11px] text-[#7c96aa]">
+                            {proj.year || proj.category}
+                          </span>
+                        </div>
+                        <h4 className="mt-1.5 line-clamp-1 font-display text-base font-semibold text-mist">
+                          {proj.title}
+                        </h4>
+                        {summary && (
+                          <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#9db4c6]">
+                            {summary}
+                          </p>
+                        )}
+                        {proj.technologies.length > 0 && (
+                          <div className="mt-2.5 flex flex-wrap gap-1.5">
+                            {proj.technologies.slice(0, 3).map((tech) => (
+                              <span
+                                key={tech}
+                                className="rounded-md border border-cyan-200/15 bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] text-cyan-100/90"
+                              >
+                                {tech}
+                              </span>
+                            ))}
+                            {proj.technologies.length > 3 && (
+                              <span className="rounded-md px-1.5 py-0.5 font-mono text-[10px] text-[#7c96aa]">
+                                +{proj.technologies.length - 3}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </button>
+                    <div className="mt-auto flex items-center gap-3 border-t border-cyan-200/10 px-4 py-3">
+                      {proj.demoUrl ? (
+                        <a
+                          href={proj.demoUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-200 transition-colors hover:text-cyan-100"
+                        >
+                          <ExternalLink size={13} /> View Live Website
+                        </a>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 text-xs text-[#7c96aa]">
+                          <Code2 size={13} /> Repository project
+                        </span>
+                      )}
+                      <Link
+                        href={`/projects/${proj.slug}`}
+                        className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-[#9db4c6] transition-colors hover:text-mist"
+                      >
+                        Details <ArrowUpRight size={13} />
+                      </Link>
                     </div>
-                    <p className="mt-1.5 truncate font-display text-sm font-semibold">
-                      {proj.title}
-                    </p>
-                  </button>
+                  </article>
                 );
               })}
             </div>
